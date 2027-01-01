@@ -1,0 +1,48 @@
+{
+  "name": "invoice-ledger-community",
+  "version": "0.1.0",
+  "private": true,
+  "description": "票册社区版 · 自建进销发票、收付款与往来对账台账",
+  "repository": "github:tudou123456/invoice-ledger-community",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "quickstart": "node scripts/quickstart.mjs",
+    "demo": "node scripts/quickstart.mjs --demo",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.client.json && vite build",
+    "rules:check": "node dist/server/src/checkRule.js",
+    "start": "node dist/server/src/main.js",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "backup": "node dist/server/src/archive.js backup",
+    "restore": "node dist/server/src/archive.js restore",
+    "build:client": "vite build"
+  },
+  "dependencies": {
+    "dayjs": "1.11.23",
+    "express": "5.3.0",
+    "multer": "2.5.0",
+    "zod": "3.25.76",
+    "exceljs": "4.4.0",
+    "jszip": "3.10.2"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/multer": "1.4.13",
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "antd": "5.29.3",
+    "@ant-design/icons": "5.6.1",
+    "@tanstack/react-query": "5.104.5",
+    "react-router-dom": "6.30.6",
+    "echarts": "5.6.0",
+    "echarts-for-react": "3.0.6",
+    "vite": "6.4.5",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7"
+  }
+}

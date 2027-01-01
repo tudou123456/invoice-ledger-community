@@ -1,0 +1,10 @@
+{
+  "protocol": "1.0",
+  "kind": "unit-report",
+  "id": "example.monthly",
+  "title": "上月客户月报",
+  "author": "Invoice Ledger Community",
+  "version": "1.0.0",
+  "side": "sales",
+  "period": "previous"
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+storage/
+.env*
+*.log
+*.db*
+*.sqlite*
+*.zip
+*.bak
+*.tgz
+coverage/

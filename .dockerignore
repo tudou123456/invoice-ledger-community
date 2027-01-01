@@ -1,0 +1,13 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!server/
+!server/**
+!shared/
+!shared/**
+!index.html
+!tsconfig.client.json
+!vite.config.mjs
+!src/
+!src/**

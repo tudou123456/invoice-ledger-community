@@ -1,0 +1,11 @@
+{
+  "protocol": "1.0",
+  "kind": "original-check",
+  "id": "example.purchase-originals",
+  "title": "采购发票待补原件",
+  "author": "Invoice Ledger Community",
+  "version": "1.0.0",
+  "side": "purchase",
+  "period": "all",
+  "check": "invoice"
+}

@@ -1,0 +1,44 @@
+{
+  "protocol": "1.0",
+  "id": "example.sales-payment",
+  "version": "1.0.0",
+  "title": "销售收款明细",
+  "kind": "import-map",
+  "target": "payments",
+  "columns": {
+    "party": "客户名称",
+    "paidAt": "到账日期",
+    "amountCents": "实收金额（元）",
+    "method": "收款渠道",
+    "note": "摘要"
+  },
+  "amountUnit": "yuan",
+  "dateFormat": "YYYY-MM-DD",
+  "methodMap": {
+    "对公汇入": "corporate",
+    "现金收款": "cash"
+  },
+  "examples": [
+    {
+      "headers": ["到账日期", "实收金额（元）", "客户名称", "收款渠道", "摘要"],
+      "row": ["2026-12-31", "30000.00", "示例客户甲", "对公汇入", "上月预收"],
+      "expected": {
+        "party": "示例客户甲",
+        "paidAt": "2026-12-31",
+        "amountCents": 3000000,
+        "method": "corporate",
+        "note": "上月预收"
+      }
+    },
+    {
+      "headers": ["到账日期", "实收金额（元）", "客户名称", "收款渠道", "摘要"],
+      "row": ["2027-01-03", "70000.00", "示例客户甲", "待确认", ""],
+      "expectedError": "UNKNOWN_METHOD"
+    },
+    {
+      "headers": ["到账日期", "实收金额（元）", "客户名称", "收款渠道", "实收金额（元）"],
+      "row": ["2027-01-03", "70000.00", "示例客户甲", "对公汇入", "71000.00"],
+      "expectedError": "AMBIGUOUS_HEADER"
+    }
+  ]
+}

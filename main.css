@@ -351,6 +351,7 @@ h2 {
   line-height: 1.4;
   margin-top: 14px;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .showcase {
   grid-template-columns: 28% 1fr;
@@ -361,7 +362,7 @@ h2 {
   gap: 6px;
 }
 .tabs button {
-  padding: 18px 21px;
+  padding: 12px 18px;
   text-align: left;
   border-radius: 12px;
   border: 1px solid transparent;
@@ -405,6 +406,32 @@ figure a {
 figcaption {
   margin-top: 13px;
   color: var(--sub);
+  font-size: 14px;
+}
+.mobile-shots {
+  padding: 60px 0;
+  border-top: 1px solid var(--line);
+}
+.phones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 3.5vw, 54px);
+  text-align: center;
+}
+.phones img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px #0b296410;
+}
+.phones a:hover img {
+  border-color: var(--blue);
+}
+.mobile-shots .caption {
+  max-width: none;
   font-size: 14px;
 }
 .watch {
@@ -495,6 +522,28 @@ footer div {
   display: flex;
   gap: 22px;
 }
+@media (max-width: 1050px) {
+  .showcase {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tabs button {
+    border-color: var(--line);
+    padding: 9px;
+    text-align: center;
+    border-radius: 9px;
+  }
+  .tabs b {
+    font-size: 14px;
+  }
+  .tabs small {
+    display: none;
+  }
+}
 @media (max-width: 960px) {
   .hero-inner {
     gap: 4%;
@@ -507,16 +556,6 @@ footer div {
     padding: 4px 7px;
   }
   .row b {
-    font-size: 16px;
-  }
-  .showcase {
-    grid-template-columns: 33% 1fr;
-    gap: 3%;
-  }
-  .tabs button {
-    padding: 12px;
-  }
-  .tabs b {
     font-size: 16px;
   }
   p {
@@ -629,24 +668,24 @@ footer div {
     font-size: 14px;
     margin-top: 12px;
   }
-  #screens {
+  #screens,
+  .mobile-shots {
     padding: 44px 0;
+  }
+  .phones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+    font-size: 14px;
+  }
+  .phones img {
+    border-radius: 10px;
+    margin-bottom: 7px;
+  }
+  .tabs button:first-child {
+    grid-column: 1 / -1;
   }
   .tabs {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .tabs button {
-    border-color: var(--line);
-    padding: 9px;
-    text-align: center;
-    border-radius: 9px;
-  }
-  .tabs small {
-    display: none;
-  }
-  .tabs b {
-    font-size: 14px;
   }
   .showcase {
     gap: 15px;

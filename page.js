@@ -19,17 +19,18 @@ el('flip').onclick = () => {
     el('ledger').scrollIntoView({ block: 'center' });
 };
 const captions = {
+  desktop: '已开发票 · 点张数查看红票或作废票。打包时会收齐筛选结果中的所有可用原件。',
   statement: '山岚书店 · 上月预收 3 万元，本月收尾款 7 万元，累计票款持平。',
   customers: '客户台账 · 按名称、税号或联系人搜索，查看各家的票款差额。',
   suppliers: '供应商台账 · 在采购侧单独核对收票金额、付款金额和差额。',
-  import: '收款导入 · 核对原表行号、单位、金额和收款方式后再确认。',
+  import: '收款导入 · 找出单位、日期、金额都相同的流水，按原表行号核对，避免重复入账。',
 };
 const shots = document.querySelectorAll('[data-shot]');
 for (const button of shots)
   button.onclick = () => {
     const key = button.dataset.shot;
     for (const other of shots) other.setAttribute('aria-pressed', String(button === other));
-    el('photo').src = el('openImage').href = el('big').href = 'img/' + key + '.png';
+    el('photo').src = el('openImage').href = el('big').href = 'img/0.2.0/' + key + '.png';
     el('photo').alt = el('description').textContent = captions[key];
   };
 el('copy').onclick = async () => {

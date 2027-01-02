@@ -13,6 +13,7 @@ import { type AppContext } from './db/index.js';
 import { ApiError, pagination } from './lib/http.js';
 import { isValidDate } from './lib/dates.js';
 import { documentFilter } from './documentFiles.js';
+import { ensureCategoriesExist } from './services/categories.js';
 import * as c from './services/customers.js';
 import * as s from './purchase/services/suppliers.js';
 import * as i from './modules/invoices/service.js';
@@ -37,10 +38,12 @@ const name = z.string().trim().min(1).max(200);
 const date = z.string().refine(isValidDate, '请填写正确日期');
 const amount = z.number().int().positive().max(9999999999999);
 const note = z.string().max(1000).nullish();
-const common = { party: name, note };
+const categoryId = z.number().int().positive().safe().nullish();
+const common = { party: name, note, categoryId };
 const party = z
   .object({
     name,
+    categoryId,
     taxNo: z.string().max(60).nullish(),
     phone: z.string().max(40).nullish(),
     contact: z.string().max(60).nullish(),
@@ -51,6 +54,7 @@ const invoice = z
   .object({
     ...common,
     invoiceNo: z.string().trim().min(1).max(60),
+    tagIds: z.array(z.number().int().positive().safe()).max(50).optional(),
     invoiceCode: z.string().trim().max(60).nullish(),
     issueDate: date,
     invoiceTypeId: z.number().int().min(1).max(3).default(1),
@@ -92,6 +96,9 @@ function prepareList(ctx: AppContext, key: Resource, query: Record<string, unkno
     ...z
       .object({
         keyword: z.string().trim().max(200).optional(),
+        categoryId: z.coerce.number().int().nonnegative().safe().optional(),
+        tagId: z.coerce.number().int().positive().safe().optional(),
+        invoiceTypeId: z.coerce.number().int().positive().safe().optional(),
         dateFrom: date.optional(),
         dateTo: date.optional(),
         status: z.enum(['red', 'normal', 'void']).optional(),
@@ -157,16 +164,25 @@ export function detail(ctx: AppContext, key: Resource, id: number) {
   return f[key](ctx, id);
 }
 export function save(ctx: AppContext, key: Resource, body: unknown, id?: number, file?: number) {
+  const parsed = parseInput(key, body);
+  if (parsed.categoryId) ensureCategoriesExist(ctx, [parsed.categoryId]);
+  if ('tagIds' in parsed && parsed.tagIds?.length) {
+    const ids = [...new Set(parsed.tagIds)];
+    const count = ctx.db
+      .prepare('SELECT COUNT(*) AS n FROM tags WHERE id IN (SELECT value FROM json_each(?))')
+      .get(JSON.stringify(ids));
+    if (count?.n !== ids.length) throw new ApiError(400, 'TAG', '所选标签已不存在，请重新选择');
+  }
   if (key === 'customers') {
-    const input = customerInputSchema.parse(party.parse(body));
+    const input = customerInputSchema.parse(parsed);
     return id ? c.updateCustomer(ctx, id, input) : c.createCustomer(ctx, input);
   }
   if (key === 'suppliers') {
-    const input = supplierInputSchema.parse(party.parse(body));
+    const input = supplierInputSchema.parse(parsed);
     return id ? s.updateSupplier(ctx, id, input) : s.createSupplier(ctx, input);
   }
   if (key === 'invoices' || key === 'purchase-invoices') {
-    const { party, ...rest } = invoice.parse(body);
+    const { party, ...rest } = parsed as z.infer<typeof invoice>;
     const values = { ...rest, attachmentIds: file ? [file] : undefined };
     if (key === 'invoices') {
       const input = invoiceInputSchema.parse({ ...values, customerName: party });
@@ -175,7 +191,7 @@ export function save(ctx: AppContext, key: Resource, body: unknown, id?: number,
     const input = purchaseInvoiceInputSchema.parse({ ...values, supplierName: party });
     return id ? pi.updatePurchaseInvoice(ctx, id, input) : pi.createPurchaseInvoice(ctx, input);
   }
-  const { party: unit, ...rest } = payment.parse(body);
+  const { party: unit, ...rest } = parsed as z.infer<typeof payment>;
   const values = { ...rest, attachmentId: file };
   if (key === 'payments') {
     const input = paymentInputSchema.parse({ ...values, customerName: unit });

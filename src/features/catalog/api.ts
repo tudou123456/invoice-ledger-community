@@ -1,4 +1,6 @@
 import { useData } from '@/api/client';
+import type { Catalog } from '../../../shared/types/catalog';
+export const useCatalog = () => useData<Catalog>('/api/v1/catalog');
 export function useMeta() {
   const health = useData('/api/health');
   return {

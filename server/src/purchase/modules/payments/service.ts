@@ -22,6 +22,8 @@ import {
 import { resolveSupplier } from '../../services/suppliers.js';
 
 interface PaymentRow {
+  category_id: number | null;
+  category_name: string | null;
   id: number;
   supplier_id: number | null;
   supplier_name: string;
@@ -49,6 +51,8 @@ function mapPayment(row: PaymentRow, attachment: Attachment | null): PurchasePay
     method: row.method,
     kind: row.kind,
     paidAt: row.paid_at,
+    categoryId: row.category_id,
+    categoryName: row.category_name,
     note: row.note,
     attachment,
     billNo: row.bill_no,
@@ -62,8 +66,8 @@ function mapPayment(row: PaymentRow, attachment: Attachment | null): PurchasePay
 }
 
 const PAYMENT_SELECT = `
-  SELECT p.*
-  FROM purchase_payments p
+  SELECT p.*, cat.name AS category_name
+  FROM purchase_payments p LEFT JOIN categories cat ON cat.id=p.category_id
 `;
 
 export interface PurchasePaymentFilters {
@@ -254,8 +258,8 @@ export function createPurchasePayment(
         `INSERT INTO purchase_payments (
           supplier_id, supplier_name, amount_cents, method, kind, paid_at, note,
           bill_no, bill_type, bill_issue_date, bill_due_date, bill_drawer, bill_payee,
-          attachment_id, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+          attachment_id, created_at, category_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
       )
       .run(
         supplier.id,
@@ -272,6 +276,7 @@ export function createPurchasePayment(
         billDrawer,
         billPayee,
         nowStamp(ctx.now()),
+        input.categoryId ?? null,
       );
     const paymentId = Number(result.lastInsertRowid);
     if (input.attachmentId) {
@@ -356,7 +361,7 @@ export function updatePurchasePayment(
         `UPDATE purchase_payments SET
           supplier_id = ?, supplier_name = ?, amount_cents = ?, method = ?, kind = ?, paid_at = ?,
           note = ?, bill_no = ?, bill_type = ?, bill_issue_date = ?, bill_due_date = ?,
-          bill_drawer = ?, bill_payee = ?, attachment_id = ?
+          bill_drawer = ?, bill_payee = ?, attachment_id = ?, category_id = ?
          WHERE id = ?`,
       )
       .run(
@@ -374,6 +379,7 @@ export function updatePurchasePayment(
         billDrawer,
         billPayee,
         attachmentId,
+        input.categoryId === undefined ? current.categoryId : input.categoryId,
         id,
       );
     return getPurchasePayment(ctx, id);

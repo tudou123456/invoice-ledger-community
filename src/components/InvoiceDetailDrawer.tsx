@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { ClassificationSummary } from '@/features/catalog/Classification';
 import {
   App,
   Button,
@@ -167,6 +168,14 @@ export function InvoiceDetailDrawer({
               ) : (
                 <Descriptions.Item label="方式" span={isMobile ? 1 : 2}>
                   {methods[r.method]}
+                </Descriptions.Item>
+              )}
+              {(r.categoryId || r.tags?.length) > 0 && (
+                <Descriptions.Item
+                  label={invoice ? '分类与标签' : '业务分类'}
+                  span={isMobile ? 1 : 2}
+                >
+                  <ClassificationSummary item={r} full />
                 </Descriptions.Item>
               )}
               <Descriptions.Item label="备注" span={isMobile ? 1 : 2}>

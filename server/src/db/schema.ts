@@ -80,6 +80,21 @@ export const migrations = [
     previous_metadata TEXT, created_at TEXT NOT NULL
   );
   CREATE INDEX repairs_for_record ON original_repairs(target,record_id,id);`,
+  `ALTER TABLE categories ADD COLUMN color TEXT;
+  ALTER TABLE categories ADD COLUMN sort INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE categories ADD COLUMN note TEXT;
+  ALTER TABLE categories ADD COLUMN created_at TEXT NOT NULL DEFAULT '';
+  ALTER TABLE categories ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';
+  ALTER TABLE payments ADD COLUMN category_id INTEGER REFERENCES categories(id);
+  ALTER TABLE purchase_payments ADD COLUMN category_id INTEGER REFERENCES categories(id);
+  CREATE INDEX category_parent ON categories(parent_id);
+  CREATE INDEX category_customers ON customers(category_id);
+  CREATE INDEX category_suppliers ON suppliers(category_id);
+  CREATE INDEX category_sales ON invoices(category_id);
+  CREATE INDEX category_purchase ON purchase_invoices(category_id);
+  CREATE INDEX category_receipts ON payments(category_id);
+  CREATE INDEX category_disbursements ON purchase_payments(category_id);
+  CREATE INDEX tags_by_record ON tag_links(entity_type,entity_id);`,
 ];
 export function inspect(db: DatabaseSync) {
   if (db.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION)

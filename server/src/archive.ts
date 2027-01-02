@@ -109,10 +109,20 @@ export async function restore(input: Buffer, destination: string) {
     const rows = readSnapshot(path.join(temp, DB_NAME));
     for (const row of rows) await save(row.file, row.size);
     if (rows.length + 2 !== Object.keys(zip.files).length) throw Error('备份项数量不匹配');
-    if (fs.existsSync(destination)) throw Error('目标目录已存在');
-    fs.renameSync(temp, destination);
+    // Some filesystems briefly keep a handle open after validating the snapshot.
+    for (let attempt = 0; ; attempt++) {
+      if (fs.existsSync(destination)) throw Error('目标目录已存在，拒绝覆盖');
+      try {
+        fs.renameSync(temp, destination);
+        break;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (attempt >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '')) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+      }
+    }
   } catch (e) {
-    fs.rmSync(temp, { recursive: true, force: true });
+    fs.rmSync(temp, { recursive: true, force: true, maxRetries: 4 });
     throw e;
   }
 }

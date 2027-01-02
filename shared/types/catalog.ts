@@ -28,3 +28,16 @@ export interface Tag {
   createdAt: string;
   usageCount?: number;
 }
+
+export type Usage = Record<string, number>;
+export interface CategoryEntry extends Category {
+  path: string;
+  depth: number;
+  counts: Usage;
+}
+export interface Catalog {
+  categories: CategoryEntry[];
+  unassigned: Usage;
+  tags: (Tag & { counts: Usage })[];
+  types: (Pick<InvoiceType, 'id' | 'name'> & { counts: Usage })[];
+}

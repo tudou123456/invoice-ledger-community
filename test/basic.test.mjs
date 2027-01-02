@@ -137,6 +137,160 @@ function sendSheet(a, path, file, fields = {}, status = 200, id = randomUUID()) 
 const customHeader = ['到账日期', '实收金额（元）', '客户名称', '收款渠道', '摘要'];
 const sampleRow = ['2026-12-31', '30000.00', '示例客户甲', '对公汇入', '上月预收'];
 const route = 'v1/payments/import';
+test('多级分类、标签和内置票种跨两侧查找，保护引用、只读权限和历史单据', async (t) => {
+  const { account } = await run(t, sandbox(t)),
+    a = account(),
+    reader = account();
+  await a('setup', 'POST', admin);
+  const credentials = { name: '查看分类', role: 'reader', password: randomUUID() };
+  await a('users', 'POST', credentials, 201);
+  await reader('login', 'POST', credentials);
+  const add = (name, parentId) => a('v1/categories', 'POST', { name, parentId }, 201);
+  const root = await add('渠道'),
+    leaf = await add('华南', root.id),
+    other = await add('部门');
+  await a('v1/categories', 'POST', { name: ' 华南 ', parentId: root.id }, 409);
+  await a('v1/categories/' + root.id, 'PUT', { name: '渠道', parentId: leaf.id }, 400);
+  await a('v1/categories/' + root.id, 'DELETE', undefined, 409);
+  await reader('v1/categories', 'POST', { name: '禁止写入' }, 403);
+  await a('v1/categories', 'POST', { name: '非法/路径' }, 400);
+  const tag = await a('v1/tags', 'POST', { name: '复核' }, 201);
+  await a('v1/invoices', 'POST', { ...invoice, tagIds: [99999] }, 400);
+  const categoryId = leaf.id;
+  for (const [dir, bill, cash, side] of [
+    ['customers', 'invoices', 'payments', 'sales'],
+    ['suppliers', 'purchase-invoices', 'purchase-payments', 'purchase'],
+  ]) {
+    const post = (k, p) => a('v1/' + k, 'POST', p, 201);
+    const party = await post(dir, { name: payment.party, categoryId });
+    await post(dir, { name: '空白档案' });
+    const i = await post(bill, { ...invoice, categoryId, tagIds: [tag.id] });
+    const p = await post(cash, { ...payment, categoryId });
+    await post(cash, { ...payment, party: '空白档案' });
+    await post(bill, { ...invoice, invoiceNo: '002', party: '空白档案' });
+    for (const [k, body, row] of [
+      [dir, { name: payment.party }, party],
+      [bill, invoice, i],
+      [cash, payment, p],
+    ]) {
+      const base = 'v1/' + k,
+        filtered = await reader(base + '?categoryId=' + root.id);
+      assert.equal(filtered.total, 1);
+      assert.equal(filtered.items[0].categoryId, leaf.id);
+      assert.equal((await a(base + '?categoryId=0')).total, 1);
+      assert.equal(
+        (await a(base + '/' + row.id, 'PUT', { ...body, note: '旧客户端编辑' })).categoryId,
+        leaf.id,
+      );
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await reader(base + '/sheet?categoryId=' + root.id));
+      const sheet = book.worksheets[0];
+      assert.equal(sheet.rowCount, 2);
+      assert.ok(sheet.getRow(2).values.includes('渠道 / 华南'));
+      if (k === dir) assert.deepEqual(filtered.totals, { invoiceCents: 11300, paidCents: 2310 });
+      if (k === bill) assert.ok(sheet.getRow(2).values.includes('复核'));
+    }
+    assert.equal((await a('ledger?side=' + side + '&categoryId=' + root.id)).total, 1);
+    assert.equal(
+      (
+        await a(
+          'v1/' +
+            bill +
+            '?tagId=' +
+            tag.id +
+            '&invoiceTypeId=1&categoryId=' +
+            root.id +
+            '&original=missing',
+        )
+      ).total,
+      1,
+    );
+    assert.equal((await a('v1/' + bill + '?invoiceTypeId=2')).total, 0);
+    assert.equal(
+      (await a('v1/' + cash + '?categoryId=' + root.id + '&method=cash&original=pending')).total,
+      1,
+    );
+    const zip = await JSZip.loadAsync(
+      await reader('v1/' + bill + '/originals?categoryId=' + root.id),
+    );
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(await zip.file('原件清单.xlsx').async('nodebuffer'));
+    assert.ok(book.worksheets[0].getRow(2).values.includes('渠道 / 华南'));
+  }
+  await a('v1/tags/' + tag.id, 'DELETE', undefined, 409);
+  await a('v1/categories/' + leaf.id, 'DELETE', undefined, 409);
+  const info = await reader('v1/catalog');
+  assert.equal(info.types.length, 3);
+  assert.deepEqual(info.tags[0].counts, { invoices: 1, 'purchase-invoices': 1 });
+  assert.deepEqual(
+    Object.values(info.categories.find((c) => c.id === root.id).counts),
+    [1, 1, 1, 1, 1, 1],
+  );
+  await a('v1/categories/' + leaf.id, 'PUT', { name: '新分类', parentId: other.id });
+  assert.equal((await a('v1/invoices?categoryId=' + root.id)).total, 0);
+  assert.equal((await a('v1/purchase-payments?categoryId=' + other.id)).total, 1);
+  await a('v1/categories/' + root.id, 'DELETE');
+  assert.equal((await a('v1/invoices?categoryId=' + root.id)).total, 0);
+});
+
+test('批量归类锁定原分类，冲突整批回滚，重试不重复登记，清空不改变金额', async (t) => {
+  const { account } = await run(t, sandbox(t)),
+    a = account();
+  await a('setup', 'POST', admin);
+  const { id } = await a('v1/categories', 'POST', { name: '办公' }, 201);
+  const first = await a('v1/payments', 'POST', payment, 201),
+    second = await a('v1/payments', 'POST', { ...payment, categoryId: id }, 201);
+  const records = [first, second].map((row) => ({ id: row.id, categoryId: null }));
+  const body = { resource: 'payments', categoryId: id, records };
+  await a('v1/classify', 'POST', body, 409);
+  assert.equal((await a('v1/payments/' + first.id)).categoryId, null);
+  records.pop();
+  const headers = { 'Idempotency-Key': randomUUID() };
+  await a('v1/classify', 'POST', body, 200, headers);
+  await a('v1/classify', 'POST', body, 200, headers);
+  await a('v1/categories/' + id, 'DELETE', undefined, 409);
+  assert.equal((await a('v1/payments?categoryId=' + id)).total, 2);
+  await a('v1/classify', 'POST', {
+    ...body,
+    categoryId: null,
+    records: [first, second].map((row) => ({ id: row.id, categoryId: id })),
+  });
+  assert.equal((await a('v1/payments/' + second.id)).amountCents, payment.amountCents);
+  await a('v1/categories/' + id, 'DELETE');
+});
+test('Excel 分类路径和标签预览与确认一致，缺失或变更时拒绝整批写入', async (t) => {
+  const { account } = await run(t, sandbox(t)),
+    a = account();
+  await a('setup', 'POST', admin);
+  const parent = await a('v1/categories', 'POST', { name: '运营' }, 201);
+  const leaf = await a('v1/categories', 'POST', { name: '文具', parentId: parent.id }, 201);
+  const tag = await a('v1/tags', 'POST', { name: '已复核' }, 201);
+  const path = '运营/文具';
+  for (const [kind, headers, values] of [
+    ['customers', ['名称', '业务分类'], ['文具客户', path]],
+    [
+      'invoices',
+      ['往来单位', '开票日期', '发票号码', '价税合计', '税率', '发票标签', '业务分类'],
+      ['文具客户', '2026-03-01', '001', '113', '13', '已复核', path],
+    ],
+    ['payments', [...customHeader, '业务分类'], [...sampleRow, path]],
+  ]) {
+    const url = 'v1/' + kind + '/import',
+      file = await sampleSheet(headers, [values]);
+    const preview = await sendSheet(a, url + '/preview', file);
+    assert.deepEqual(preview.issues, []);
+    assert.equal(preview.rows[0].categoryId, leaf.id);
+    if (kind === 'invoices') assert.deepEqual(preview.rows[0].tagIds, [tag.id]);
+    await sendSheet(a, url, file, { previewId: preview.previewId }, 201);
+    assert.equal((await a('v1/' + kind + '?categoryId=' + parent.id)).total, 1);
+  }
+  const file = await sampleSheet(['名称', '业务分类'], [['待确认单位', path]]);
+  const p = await sendSheet(a, 'v1/suppliers/import/preview', file);
+  await a('v1/categories/' + leaf.id, 'PUT', { name: '另一个名称', parentId: parent.id });
+  await sendSheet(a, 'v1/suppliers/import', file, { previewId: p.previewId }, 409);
+  assert.equal((await a('v1/suppliers')).total, 0);
+  assert.equal((await sendSheet(a, 'v1/suppliers/import/preview', file)).issues[0].line, 2);
+});
 test('可识别带命名空间的单页、ISO 日期与不同来源的工作表，仍拒绝公式、隐藏行和多页', async (t) => {
   const a = (await run(t, sandbox(t))).account();
   await a('setup', 'POST', admin);
@@ -460,6 +614,63 @@ test('导入失败整批撤回，导出保留发票号码和金额', async (t) =
   const out = new ExcelJS.Workbook();
   await out.xlsx.load(await a('v1/invoices/sheet'));
   assert.equal(out.worksheets[0].getCell('C2').value, '000124');
+});
+test('从 0.2.0 升级保留原有分类关系，旧流水可归类并可用完整备份恢复', async (t) => {
+  const root = sandbox(t),
+    dir = path.join(root, 'before');
+  fs.mkdirSync(dir);
+  const old = new DatabaseSync(path.join(dir, DB_NAME));
+  for (const sql of migrations.slice(0, 4)) old.exec(sql);
+  old.exec(`PRAGMA application_id=${APPLICATION}; PRAGMA user_version=4;
+    INSERT INTO categories(id,name) VALUES(1,'原有分类');
+    INSERT INTO suppliers(id,name,category_id,created_at,updated_at) VALUES(1,'旧单位',1,'2026','2026');
+    INSERT INTO purchase_payments(supplier_id,supplier_name,amount_cents,method,kind,paid_at,created_at)
+      VALUES(1,'旧单位',9135,'cash','payment','2026-12-20','2026');`);
+  old.close();
+  const { ctx, account } = await run(t, dir);
+  assert.equal(ctx.db.prepare('PRAGMA user_version').get().user_version, migrations.length);
+  const snapshot = fs
+    .readdirSync(path.join(dir, 'backups'))
+    .find((f) => f.startsWith('before-v5-'));
+  assert.ok(snapshot);
+  const before = new DatabaseSync(path.join(dir, 'backups', snapshot), { readOnly: true });
+  assert.equal(before.prepare('PRAGMA user_version').get().user_version, 4);
+  before.close();
+  const a = account();
+  await a('setup', 'POST', admin);
+  assert.equal((await a('v1/suppliers?categoryId=1')).total, 1);
+  assert.equal((await a('v1/purchase-payments?categoryId=0')).items[0].amountCents, 9135);
+  await a('v1/classify', 'POST', {
+    resource: 'purchase-payments',
+    categoryId: 1,
+    records: [{ id: 1, categoryId: null }],
+  });
+  const destination = path.join(root, 'restored');
+  const backup = await a('backup');
+  const rename = fs.renameSync;
+  let locked = true;
+  const collision = path.join(root, 'collision');
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (to === collision) {
+      fs.mkdirSync(collision);
+      fs.writeFileSync(path.join(collision, 'keep.txt'), 'keep');
+      throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+    }
+    if (to === destination && locked) {
+      locked = false;
+      throw Object.assign(new Error('locked'), { code: 'EPERM' });
+    }
+    return rename(from, to);
+  });
+  await assert.rejects(restore(backup, collision), /拒绝覆盖/);
+  assert.equal(fs.readFileSync(path.join(collision, 'keep.txt'), 'utf8'), 'keep');
+  await restore(backup, destination);
+  assert.equal(locked, false);
+  const b = (await run(t, destination)).account();
+  await b('login', 'POST', admin);
+  const row = (await b('v1/purchase-payments?categoryId=1')).items[0];
+  assert.equal(row.amountCents, 9135);
+  assert.equal(row.categoryName, '原有分类');
 });
 test('升级前自动快照、保留旧记录并拒绝不兼容的目录', async (t) => {
   const dir = sandbox(t),

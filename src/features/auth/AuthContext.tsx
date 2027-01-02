@@ -28,7 +28,7 @@ export function useCan() {
     if (key === 'settings.backup') return user.role === 'admin';
     if (key === 'settings.view') return true;
     if (
-      !/^(sales|purchase)\.(dashboard|invoices|payments|customers|suppliers|reports)\.(view|create|edit|delete|export|update)$/.test(
+      !/^(sales|purchase)\.(dashboard|invoices|payments|customers|suppliers|reports|categories)\.(view|create|edit|delete|export|update)$/.test(
         key,
       )
     )

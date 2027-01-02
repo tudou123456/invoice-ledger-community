@@ -22,6 +22,8 @@ import {
 import { resolveCustomer } from '../../services/customers.js';
 
 interface PaymentRow {
+  category_id: number | null;
+  category_name: string | null;
   id: number;
   customer_id: number | null;
   customer_name: string;
@@ -49,6 +51,8 @@ function mapPayment(row: PaymentRow, attachment: Attachment | null): PaymentReco
     method: row.method,
     kind: row.kind,
     paidAt: row.paid_at,
+    categoryId: row.category_id,
+    categoryName: row.category_name,
     note: row.note,
     attachment,
     billNo: row.bill_no,
@@ -62,8 +66,8 @@ function mapPayment(row: PaymentRow, attachment: Attachment | null): PaymentReco
 }
 
 const PAYMENT_SELECT = `
-  SELECT p.*
-  FROM payments p
+  SELECT p.*, cat.name AS category_name
+  FROM payments p LEFT JOIN categories cat ON cat.id=p.category_id
 `;
 
 export interface PaymentFilters {
@@ -251,8 +255,8 @@ export function createPayment(
         `INSERT INTO payments (
           customer_id, customer_name, amount_cents, method, kind, paid_at, note,
           bill_no, bill_type, bill_issue_date, bill_due_date, bill_drawer, bill_payee,
-          attachment_id, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+          attachment_id, created_at, category_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
       )
       .run(
         customer.id,
@@ -269,6 +273,7 @@ export function createPayment(
         billDrawer,
         billPayee,
         nowStamp(ctx.now()),
+        input.categoryId ?? null,
       );
     const paymentId = Number(result.lastInsertRowid);
     if (input.attachmentId) {
@@ -337,7 +342,7 @@ export function updatePayment(ctx: AppContext, id: number, input: PaymentInput):
         `UPDATE payments SET
           customer_id = ?, customer_name = ?, amount_cents = ?, method = ?, kind = ?, paid_at = ?,
           note = ?, bill_no = ?, bill_type = ?, bill_issue_date = ?, bill_due_date = ?,
-          bill_drawer = ?, bill_payee = ?, attachment_id = ?
+          bill_drawer = ?, bill_payee = ?, attachment_id = ?, category_id = ?
          WHERE id = ?`,
       )
       .run(
@@ -355,6 +360,7 @@ export function updatePayment(ctx: AppContext, id: number, input: PaymentInput):
         billDrawer,
         billPayee,
         attachmentId,
+        input.categoryId === undefined ? current.categoryId : input.categoryId,
         id,
       );
     return getPayment(ctx, id);

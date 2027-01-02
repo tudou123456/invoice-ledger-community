@@ -7,7 +7,7 @@ import { ApiError } from './lib/http.js';
 import { readSheet } from './lib/ledgerSheet.js';
 import { submitRecord } from './services/submission.js';
 import { audit, isParty, isPurchase, parseInput, save, type Resource } from './records.js';
-import { columns, parseRow, types } from './sheets.js';
+import { columns, parseRow, types, sheetCatalog, classificationColumns } from './sheets.js';
 
 const options = z
   .object({
@@ -43,6 +43,13 @@ function mappings(key: Resource, headers: string[], mapping?: string) {
       ];
   const required = party ? [0] : [0, 1, 2, 4, 5];
   const labels = columns(key);
+  const extras = classificationColumns(key);
+  if (
+    headers.some((h) => extras.includes(normalize(h)) || ['分类', '标签'].includes(normalize(h)))
+  ) {
+    labels.push(...extras);
+    aliases.push(['分类'], ['标签']);
+  }
   const selected =
     mapping === undefined
       ? null
@@ -146,12 +153,16 @@ export function sheetPreviews(ctx: AppContext) {
     assertWriter(ctx, req, user.id);
     const { fields, ignored, issues } = mappings(key, source.headers, opts.mapping);
     const rows: Parsed[] = [];
+    const catalog = sheetCatalog(ctx);
+    const first = columns(key).length;
     if (!issues.length)
       for (const { line, cells, formats } of source.rows) {
         try {
           const values = fields.map(({ index }) => cells[index] ?? '');
           const kinds = fields.map(({ index }) => formats?.[index] ?? 'text');
-          rows.push({ line, input: parseMapped(key, values, kinds) });
+          const parsed = parseMapped(key, values, kinds);
+          const extra = catalog.parse(values[first], values[first + 1]);
+          rows.push({ line, input: parseInput(key, { ...parsed, ...extra }) });
         } catch (error) {
           const issue = error instanceof z.ZodError ? error.issues[0] : null;
           const message = issue

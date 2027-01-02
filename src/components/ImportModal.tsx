@@ -8,6 +8,7 @@ import { useRouteAction, useActionParam } from '@/lib/urlState';
 import { methods } from './InvoiceFormModal';
 import { Presets, downloadRule } from './TemplatePanel';
 import { InvoiceDetailDrawer } from './InvoiceDetailDrawer';
+import { ClassificationSummary } from '@/features/catalog/Classification';
 const { Dragger } = Upload;
 const labels: Record<string, string> = {
   party: '往来单位',
@@ -435,6 +436,11 @@ function ImportModal({
                   : '—',
             },
             { title: '备注', dataIndex: 'note' },
+            {
+              title: '分类 / 标签',
+              hidden: !!result || !p.rows?.some((row: any) => row.categoryId || row.tagIds?.length),
+              render: (_, row) => <ClassificationSummary item={row} full />,
+            },
             {
               title: '原单',
               hidden: !result || (!invoice && !payment),

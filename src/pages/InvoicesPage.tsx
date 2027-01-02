@@ -35,6 +35,13 @@ import {
 import { SIDE_TERMS, type BusinessSide } from '@/lib/businessTerms';
 import { useData, query, type Party } from '@/api/client';
 import { formatDate } from '@/lib/format';
+import {
+  CategoryFilter,
+  InvoiceClassificationFilter,
+  ClassificationSummary,
+  ClassifyButton,
+} from '@/features/catalog/Classification';
+import { useCatalog } from '@/features/catalog/api';
 export default function InvoicesPage({ side, invoice }: { side: BusinessSide; invoice: boolean }) {
   const terms = SIDE_TERMS[side],
     sales = side === 'sales',
@@ -47,7 +54,11 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
   const [params] = useSearchParams(),
     update = useUpdateSearchParams();
   const partyId = readNumber(params, terms.idKey);
+  const { data: catalog } = useCatalog();
   const filters = {
+    categoryId: readString(params, 'categoryId'),
+    tagId: invoice ? readNumber(params, 'tagId') : undefined,
+    invoiceTypeId: invoice ? readNumber(params, 'invoiceTypeId') : undefined,
     keyword: readString(params, 'keyword'),
     dateFrom: readString(params, 'dateFrom'),
     dateTo: readString(params, 'dateTo'),
@@ -152,6 +163,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
           <span className="cell-muted">
             {record.customerTaxNo || record.supplierTaxNo || '未登记税号'}
           </span>
+          <ClassificationSummary item={record} />
         </div>
       ),
     },
@@ -240,6 +252,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
               {row.note}
             </span>
           )}
+          <ClassificationSummary item={row} />
         </div>
       ),
     },
@@ -283,6 +296,9 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       dateFrom: undefined,
       dateTo: undefined,
       status: undefined,
+      categoryId: undefined,
+      tagId: undefined,
+      invoiceTypeId: undefined,
       method: undefined,
       original: undefined,
       minCents: undefined,
@@ -301,13 +317,35 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     filters.keyword,
     dates,
     filters.status,
+    filters.categoryId,
+    filters.invoiceTypeId,
+    filters.tagId,
     filters.method,
     filters.original,
     filters.minCents || filters.maxCents,
   ].filter(Boolean).length;
   const active =
-    isMobile && count > Number(!!filters.keyword) ? (
+    (isMobile && count > Number(!!filters.keyword)) ||
+    (invoice && (filters.categoryId || filters.tagId || filters.invoiceTypeId)) ? (
       <div className="document-chips">
+        {filters.categoryId && (
+          <Tag closable onClose={() => update({ categoryId: undefined })}>
+            {filters.categoryId === '0'
+              ? '未分类'
+              : (catalog?.categories.find((c) => String(c.id) === filters.categoryId)?.path ??
+                '所选分类')}
+          </Tag>
+        )}
+        {filters.tagId && (
+          <Tag closable onClose={() => update({ tagId: undefined })}>
+            {catalog?.tags.find((c) => c.id === filters.tagId)?.name ?? '所选标签'}
+          </Tag>
+        )}
+        {filters.invoiceTypeId && (
+          <Tag closable onClose={() => update({ invoiceTypeId: undefined })}>
+            {catalog?.types.find((c) => c.id === filters.invoiceTypeId)?.name ?? '所选票种'}
+          </Tag>
+        )}
         {dates && (
           <Tag closable onClose={() => update({ dateFrom: undefined, dateTo: undefined })}>
             {filters.dateFrom && filters.dateTo
@@ -471,6 +509,15 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
           }
         />
         <AmountFilter invoice={invoice} value={filters} onApply={(range) => update(range)} />
+        {invoice ? (
+          <InvoiceClassificationFilter filters={filters} apply={(v) => update({ ...v })} />
+        ) : (
+          <CategoryFilter
+            value={filters.categoryId}
+            onChange={(categoryId) => update({ categoryId })}
+          />
+        )}
+        {editable && <ClassifyButton resource={resource} items={list.data?.items} />}
         {partyId && (
           <Tag closable color="blue" onClose={() => update({ [terms.idKey]: undefined })}>
             {terms.party} · {unit.data?.name ?? partyId}
@@ -542,6 +589,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
                   {invoice && <InvoiceStatusTag status={r.invoiceStatus} />}
                 </div>
                 {r.note && <div className="mobile-card__meta record-note">{r.note}</div>}
+                <ClassificationSummary item={r} />
                 <div className="mobile-card__actions document-actions">
                   {originalCell(r)}
                   {cells(r)}

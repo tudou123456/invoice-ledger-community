@@ -50,6 +50,8 @@ export function requestKey() {
   ).join('');
 }
 export interface Party {
+  categoryId?: number | null;
+  categoryName?: string | null;
   id: number;
   name: string;
   contact?: string;

@@ -21,6 +21,7 @@ import {
   type Resource,
 } from './records.js';
 import { archive } from './archive.js';
+import { registerCatalog } from './catalog.js';
 import { originalBundle } from './originalBundle.js';
 import { withOriginals, originalAvailable } from './documentFiles.js';
 import { ApiError, parsePositiveInt, sendXlsx } from './lib/http.js';
@@ -120,6 +121,7 @@ export function createCommunity(
   registerInsights(app, ctx);
   registerStatements(app, ctx);
   registerLedger(app, ctx);
+  registerCatalog(app, ctx);
   let preparing = false;
   app.get('/api/backup', async (_req, res) => {
     if (optionalAuthOf(res)?.role !== 'admin') throw new ApiError(403, 'ADMIN', '需要管理员权限');
@@ -171,7 +173,15 @@ export function createCommunity(
       if (isParty(key)) {
         const keyword =
           typeof req.query.keyword === 'string' ? req.query.keyword.trim() : undefined;
-        return res.json({ ...result, totals: directoryTotals(ctx, isPurchase(key), keyword) });
+        return res.json({
+          ...result,
+          totals: directoryTotals(
+            ctx,
+            isPurchase(key),
+            keyword,
+            req.query.categoryId == null ? undefined : Number(req.query.categoryId),
+          ),
+        });
       }
       res.json({ ...result, items: withOriginals(ctx, key, result.items) });
     });
@@ -208,7 +218,7 @@ export function createCommunity(
           ? importPayments(req, res, key, false)
           : previewSheet(req, res, key, false);
       const user = optionalAuthOf(res)!;
-      const rows = await importSheet(key, req.file.buffer);
+      const rows = await importSheet(ctx, key, req.file.buffer);
       assertWriter(ctx, req, user.id);
       const result = submitRecord(
         ctx,
@@ -377,6 +387,7 @@ export function createCommunity(
     '/customers',
     '/customers/ledger',
     '/reports',
+    '/categories',
     '/settings',
     '/purchase',
     '/purchase/invoices',
@@ -384,6 +395,7 @@ export function createCommunity(
     '/purchase/suppliers',
     '/purchase/suppliers/ledger',
     '/purchase/reports',
+    '/purchase/categories',
     '/purchase/settings',
   ];
   app.get(pages, (_req, res) =>

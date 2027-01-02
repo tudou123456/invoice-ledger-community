@@ -1,0 +1,312 @@
+.catalog-panel {
+  background: #fff;
+  border: 1px solid #e2e9f3;
+  border-radius: 12px;
+  overflow: hidden;
+  --cols: minmax(190px, 1fr) repeat(3, minmax(84px, 14%));
+}
+.catalog-labels {
+  --cols: minmax(200px, 1fr) minmax(130px, 25%);
+}
+.catalog-tools,
+.catalog-properties,
+.catalog-filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.catalog-tools {
+  padding: 18px 20px 12px;
+}
+.catalog-tools .ant-segmented {
+  min-width: 312px;
+}
+.catalog-tools .ant-input-affix-wrapper {
+  max-width: 290px;
+}
+.catalog-hint {
+  padding: 0 20px 16px;
+  font-size: 13px;
+  color: #526985;
+}
+.catalog-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 12px 20px;
+  border-top: 1px solid #edf1f7;
+}
+.catalog-editable .catalog-row {
+  grid-template-columns: var(--cols) 158px;
+}
+.catalog-row:not(.catalog-heading):hover {
+  background: #f9fbff;
+}
+.catalog-name,
+.catalog-actions,
+.catalog-colors,
+.classification-summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.catalog-name {
+  overflow-wrap: anywhere;
+}
+.catalog-name > .anticon {
+  font-size: 18px;
+}
+.catalog-name strong {
+  font-weight: 550;
+}
+.catalog-name small,
+.classify-items small {
+  display: block;
+  font-size: 12px;
+  color: #60718b;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.catalog-spacer,
+.catalog-fold {
+  flex: 0 0 20px;
+}
+.catalog-fold {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #60718b;
+  font-size: 12px;
+  height: 28px;
+}
+.catalog-actions {
+  justify-content: flex-end;
+  gap: 4px;
+}
+.catalog-count,
+.catalog-heading span:not(:first-child) {
+  text-align: center;
+}
+.catalog-count {
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2053a8;
+  font-variant-numeric: tabular-nums;
+}
+.catalog-count:hover {
+  text-decoration: underline;
+}
+.catalog-count[data-empty='true'] {
+  color: #7b89a1;
+  font-weight: 400;
+}
+.catalog-count span {
+  display: none;
+}
+.catalog-heading {
+  background: #f5f8fc;
+  color: #455675;
+  font-size: 13px;
+  min-height: 42px;
+}
+.catalog-editable .catalog-heading span:last-child {
+  text-align: right;
+  padding-right: 10px;
+}
+.catalog-unassigned {
+  color: #546786;
+}
+.catalog-colors button {
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+.catalog-colors button[aria-pressed='true'] {
+  outline: 2px solid #c5d9fa;
+  outline-offset: 2px;
+}
+.catalog-properties .ant-form-item {
+  margin-bottom: 16px;
+}
+.classification-fields {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.catalog-input {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.category-filter.ant-select {
+  width: 145px;
+}
+.catalog-filters .category-filter.ant-select,
+.batch-classify .category-filter.ant-select {
+  width: 100%;
+}
+.classification-summary {
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+  color: #3c619e;
+  line-height: 1.5;
+  max-width: 100%;
+}
+.classification-summary > span {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.classification-summary .ant-tag {
+  margin: 0;
+  font-size: 11px;
+  line-height: 18px;
+}
+.classification-summary.full > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.batch-classify {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.classify-items {
+  max-height: 42vh;
+  overflow: auto;
+  border: 1px solid #e1e9f5;
+  border-radius: 8px;
+}
+.classify-items .ant-checkbox-wrapper {
+  display: flex;
+  margin: 0;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.classify-items .ant-checkbox-wrapper + .ant-checkbox-wrapper {
+  border-top: 1px solid #e5ebf5;
+}
+.classify-items .ant-checkbox-wrapper:has(:checked) {
+  background: #f1f6ff;
+}
+@media (min-width: 1200px) {
+  .catalog-tree {
+    --cols: minmax(184px, 1fr) repeat(6, minmax(74px, 9%));
+  }
+  .catalog-labels {
+    --cols: minmax(200px, 1fr) repeat(2, 18%);
+  }
+  .catalog-tree .catalog-heading span:nth-child(5),
+  .catalog-tree .catalog-count:nth-child(5) {
+    border-inline-start: 1px solid #e3eaf4;
+  }
+}
+.catalog-hint a {
+  white-space: nowrap;
+}
+.catalog-filter-footer {
+  width: 100%;
+}
+.classification-trigger[aria-pressed='true'] {
+  border-color: #95b4e6;
+  background: #f2f7ff;
+  color: #1f4fa3;
+}
+.classification-fields {
+  margin-top: 12px;
+}
+.document-chips .ant-tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .catalog-tools {
+    padding: 12px;
+  }
+  .catalog-tools .ant-segmented {
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+  .catalog-tools .ant-input-affix-wrapper {
+    max-width: none;
+  }
+  .catalog-hint {
+    padding: 0 12px 12px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .catalog-row,
+  .catalog-editable .catalog-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px;
+  }
+  .catalog-heading,
+  .catalog-unassigned .catalog-actions {
+    display: none;
+  }
+  .catalog-name {
+    grid-column: 1/-1;
+    gap: 6px;
+  }
+  .catalog-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 15px;
+    background: #f6f9fe;
+    border-radius: 6px;
+  }
+  .catalog-count span {
+    display: block;
+    color: #64758c;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .catalog-actions {
+    grid-column: 1/-1;
+    gap: 10px;
+  }
+  .catalog-labels .catalog-row {
+    grid-template-columns: 1fr auto;
+  }
+  .catalog-labels .catalog-count {
+    flex-direction: row;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .catalog-labels .catalog-actions {
+    grid-column: auto;
+  }
+  .catalog-actions .ant-btn {
+    min-width: 32px;
+    height: 32px;
+  }
+  .category-filter.ant-select,
+  .classification-trigger {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .catalog-tools .ant-segmented-item-label {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}

@@ -4,7 +4,7 @@ import { withTransaction, type AppContext } from '../db/index.js';
 import { ApiError } from '../lib/http.js';
 import { requestHash } from './idempotency.js';
 
-type Operation = 'batch' | 'invoice' | 'party' | 'payment';
+type Operation = 'batch' | 'invoice' | 'party' | 'payment' | 'catalog';
 type Side = 'sales' | 'purchase';
 
 // 表单和批量登记共用回执。请求编号代表一次登记意图，同额同日的不同单据仍可分别提交。

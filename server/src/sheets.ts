@@ -6,6 +6,7 @@ import { isParty, exportRows, type Resource, parseInput } from './records.js';
 import { parseMoneyToCents } from '../../shared/money.js';
 import { PROOF_METHODS } from '../../shared/types.js';
 import { normalizeDate } from './lib/dates.js';
+import { categoryList } from './catalog.js';
 
 export const types = ['普通发票', '专用发票', '其他发票'];
 export function columns(key: Resource, includeStats = false) {
@@ -38,6 +39,53 @@ export function columns(key: Resource, includeStats = false) {
       : ['往来单位', '日期', '金额（元）', '方式', '备注'];
 }
 type Row = Record<string, unknown>;
+export function classificationColumns(key: Resource) {
+  return key.endsWith('invoices') ? ['业务分类', '发票标签'] : ['业务分类'];
+}
+export function sheetCatalog(ctx: AppContext) {
+  const categories = categoryList(ctx);
+  const paths = new Map(categories.map((c) => [c.id, c.path]));
+  const byPath = new Map(categories.map((c) => [c.path, c.id]));
+  const byTag = new Map(
+    ctx.db
+      .prepare('SELECT id,name FROM tags')
+      .all()
+      .map((t) => [String(t.name), Number(t.id)]),
+  );
+  return {
+    values(row: Row) {
+      const fields = [paths.get(Number(row.categoryId)) ?? ''];
+      if ('invoiceNo' in row)
+        fields.push((row.tags as { name: string }[]).map((t) => t.name).join('、'));
+      return fields;
+    },
+    parse(path = '', labels = '') {
+      const result: { categoryId?: number; tagIds?: number[] } = {};
+      if (path.trim()) {
+        const id = byPath.get(
+          path
+            .split('/')
+            .map((n) => n.trim())
+            .join(' / '),
+        );
+        if (!id) throw Error('未找到业务分类，请先建好分类并填写完整路径');
+        result.categoryId = id;
+      }
+      if (labels.trim()) {
+        result.tagIds = [
+          ...new Set(
+            labels.split('、').map((n) => {
+              const id = byTag.get(n.trim());
+              if (!id) throw Error('未找到发票标签，请先建好标签并用顿号分隔');
+              return id;
+            }),
+          ),
+        ];
+      }
+      return result;
+    },
+  };
+}
 function values(key: Resource, r: Row) {
   if (isParty(key))
     return [
@@ -73,7 +121,8 @@ function values(key: Resource, r: Row) {
 export async function exportSheet(ctx: AppContext, key: Resource, query: Row, blank: boolean) {
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet('台账');
-  const header = columns(key, !blank);
+  const header = [...columns(key, !blank), ...classificationColumns(key)];
+  const catalog = sheetCatalog(ctx);
   sheet.columns = header.map((title, index) => ({ header: title, width: index === 0 ? 32 : 22 }));
   sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
   sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF185D57' } };
@@ -84,8 +133,10 @@ export async function exportSheet(ctx: AppContext, key: Resource, query: Row, bl
     if (title.endsWith('（元）')) sheet.getColumn(i + 1).numFmt = '#,##0.00';
   });
   if (!blank) {
-    for (const row of exportRows(ctx, key, query, 20000))
-      sheet.addRow(values(key, row as unknown as Row));
+    for (const row of exportRows(ctx, key, query, 20000)) {
+      const item = row as unknown as Row;
+      sheet.addRow([...values(key, item), ...catalog.values(item)]);
+    }
   }
   return Buffer.from(await book.xlsx.writeBuffer());
 }
@@ -120,15 +171,23 @@ export function parseRow(key: Resource, row: string[]) {
     note: row[4],
   };
 }
-export async function importSheet(key: Resource, buffer: Buffer) {
+export async function importSheet(ctx: AppContext, key: Resource, buffer: Buffer) {
   const { headers, rows } = await readSheet(buffer, true);
-  // Directory exports carry two read-only derived totals. Only import the original five fields.
-  const expected = columns(key, isParty(key) && headers.length === 7);
+  const catalog = sheetCatalog(ctx);
+  const expected = columns(key, isParty(key) && headers.length >= 7);
+  const first = expected.length;
+  if (headers.length > first) expected.push(...classificationColumns(key));
   if (headers.length !== expected.length || headers.some((value, i) => value !== expected[i]))
     throw new ApiError(400, 'SHEET', '请使用当前页面的标准模板，或先预览收付款表格');
   return rows.map(({ line, cells }) => {
     try {
-      return { line, input: parseInput(key, parseRow(key, cells)) };
+      return {
+        line,
+        input: parseInput(key, {
+          ...parseRow(key, cells),
+          ...catalog.parse(cells[first], cells[first + 1]),
+        }),
+      };
     } catch {
       throw new ApiError(400, 'BAD_ROW', `请核对第 ${line} 行的必填项、日期、状态及金额`);
     }

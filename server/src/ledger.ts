@@ -4,13 +4,14 @@ import ExcelJS from 'exceljs';
 import type { AppContext } from './db/index.js';
 import { ApiError, pagination, sendXlsx } from './lib/http.js';
 import { isValidDate } from './lib/dates.js';
-import { directoryFilter } from './services/basicStats.js';
+import { directoryScope } from './services/basicStats.js';
 
 const query = z.object({
   side: z.enum(['sales', 'purchase']),
   from: z.string().refine(isValidDate).optional(),
   to: z.string().refine(isValidDate).optional(),
   keyword: z.string().trim().max(200).default(''),
+  categoryId: z.coerce.number().int().nonnegative().safe().optional(),
   gap: z.enum(['all', 'moreBills', 'morePayments', 'even', 'empty']).default('all'),
   sort: z.enum(['recent', 'gap', 'name']).default('recent'),
 });
@@ -33,13 +34,13 @@ type Unit = {
 };
 
 function ledger(ctx: AppContext, raw: unknown) {
-  const { side, from, to, keyword, gap, sort } = query.parse(raw);
+  const { side, from, to, keyword, gap, sort, categoryId } = query.parse(raw);
   if (from && to && from > to) throw new ApiError(400, 'DATES', '开始日期不能晚于结束日期');
   const purchase = side === 'purchase';
   const parties = purchase ? 'suppliers' : 'customers';
   const prefix = purchase ? 'purchase_' : '',
     owner = purchase ? 'supplier_id' : 'customer_id';
-  const filter = directoryFilter(keyword);
+  const filter = directoryScope(ctx, keyword, categoryId);
   const begin = from ?? '0000-01-01',
     end = to ?? '9999-12-31';
   // Aggregate each document once. The left join keeps new units without any activity.

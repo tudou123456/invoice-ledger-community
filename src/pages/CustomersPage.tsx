@@ -27,6 +27,11 @@ import { SIDE_TERMS, type BusinessSide } from '@/lib/businessTerms';
 import { useQueryClient } from '@tanstack/react-query';
 import { ImportButton } from '@/components/ImportModal';
 import { formatMoney } from '@/lib/money';
+import {
+  CategoryFilter,
+  ClassificationSummary,
+  ClassifyButton,
+} from '@/features/catalog/Classification';
 export default function CustomersPage({ side }: { side: BusinessSide }) {
   const terms = SIDE_TERMS[side],
     title = terms.party,
@@ -56,6 +61,7 @@ export default function CustomersPage({ side }: { side: BusinessSide }) {
   const filters = useMemo(
     () => ({
       keyword: readString(searchParams, 'keyword'),
+      categoryId: readString(searchParams, 'categoryId'),
       page: readPage(searchParams),
       pageSize: readNumber(searchParams, 'pageSize') ?? 20,
     }),
@@ -96,6 +102,7 @@ export default function CustomersPage({ side }: { side: BusinessSide }) {
             {value}
           </span>
           <span className="cell-muted">{record.taxNo || '未登记税号'}</span>
+          <ClassificationSummary item={record} />
         </div>
       ),
     },
@@ -158,8 +165,8 @@ export default function CustomersPage({ side }: { side: BusinessSide }) {
     },
   ];
 
-  const filterCount = [filters.keyword].filter(Boolean).length;
-  const reset = () => update({ keyword: undefined, page: 1 });
+  const filterCount = [filters.keyword, filters.categoryId].filter(Boolean).length;
+  const reset = () => update({ keyword: undefined, categoryId: undefined, page: 1 });
   const empty = filterCount
     ? {
         emptyTitle: '没有符合条件的' + title,
@@ -220,6 +227,12 @@ export default function CustomersPage({ side }: { side: BusinessSide }) {
         activeCount={filterCount}
         onReset={reset}
       >
+        <CategoryFilter
+          value={filters.categoryId}
+          onChange={(categoryId) => update({ categoryId })}
+          placeholder={title + '分类'}
+        />
+        {allowed && <ClassifyButton resource={dir} items={data?.items} />}
         <Button href={url + '/sheet?' + query(filters)}>导出档案</Button>
       </FilterBar>
 
@@ -248,6 +261,7 @@ export default function CustomersPage({ side }: { side: BusinessSide }) {
                   {record.contact ? ` · ${record.contact}` : ''}
                   {record.phone ? ` · ${record.phone}` : ''}
                 </div>
+                <ClassificationSummary item={record} />
                 <div className="mobile-card__actions">
                   <Button
                     type="link"

@@ -22,6 +22,7 @@ export function useLedgerScope() {
     });
   const filters = {
     keyword: readString(params, 'keyword'),
+    categoryId: readString(params, 'categoryId'),
     gap: readString(params, 'gap'),
     sort: readString(params, 'sort'),
     from: period.from,

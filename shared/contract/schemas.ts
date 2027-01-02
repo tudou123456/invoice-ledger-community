@@ -29,6 +29,7 @@ export const paymentInputSchema = z
   .object({
     customerId: z.number().int().positive().nullish(),
     customerName: z.string().trim().min(1).max(200).optional(),
+    categoryId: z.number().int().positive().nullish(),
     amountCents: z.number().int().positive(),
     method: z.enum(['cash', 'acceptance', 'corporate', 'other']),
     kind: z.enum(['receipt', 'advance']).optional(),

@@ -2,6 +2,7 @@ import type { AppContext } from './db/index.js';
 import type { PaymentTarget } from '../../shared/paymentRules.js';
 
 import { paymentImports as handlers } from './services/paymentImports.js';
+import { sheetCatalog } from './sheets.js';
 import { audit, parseInput, save } from './records.js';
 import { assertWriter } from './auth/http/gate.js';
 export { isPaymentTarget } from './services/paymentImports.js';
@@ -18,6 +19,34 @@ export function importSource(ctx: AppContext, key: PaymentTarget, id: number) {
 
 export function paymentImports(ctx: AppContext) {
   return handlers(ctx, {
+    review(source, result) {
+      const indexes = source.headers.flatMap((name, i) => (name.trim() === '业务分类' ? [i] : []));
+      if (!indexes.length) return;
+      const index = indexes[0];
+      if (indexes.length > 1 || Object.values(result.columns).includes(source.headers[index])) {
+        result.issues.push({
+          line: 1,
+          code: 'CATEGORY',
+          field: 'category',
+          message: '业务分类列重复或已用于其他字段，请检查表头',
+        });
+        return;
+      }
+      const catalog = sheetCatalog(ctx);
+      const cells = new Map(source.rows.map((r) => [r.line, r.cells[index]]));
+      for (const row of result.rows) {
+        try {
+          Object.assign(row, catalog.parse(cells.get(row.line)));
+        } catch (error) {
+          result.issues.push({
+            line: row.line,
+            code: 'CATEGORY',
+            field: 'category',
+            message: (error as Error).message,
+          });
+        }
+      }
+    },
     authorize(req, id) {
       assertWriter(ctx, req, id);
       return true;

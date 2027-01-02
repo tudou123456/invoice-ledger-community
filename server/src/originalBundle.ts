@@ -8,6 +8,7 @@ import { filesByDocument, originalAvailable } from './documentFiles.js';
 import { exportRows, type Resource } from './records.js';
 import { attachmentAbsolutePath } from './services/attachments.js';
 import { PROOF_METHODS } from '../../shared/types.js';
+import { classificationColumns, sheetCatalog } from './sheets.js';
 
 function part(value: string) {
   return Array.from(value.replace(/[\p{Cc}\p{Cf}<>:"/\\|?*.]/gu, '_'))
@@ -26,6 +27,7 @@ export async function originalBundle(
   const zip = new JSZip();
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet('原件清单');
+  const catalog = sheetCatalog(ctx);
   const purchase = key.startsWith('purchase-');
   const invoice = key.endsWith('invoices');
   const label = invoice ? (purchase ? '已收发票' : '已开发票') : purchase ? '付款' : '收款';
@@ -40,9 +42,10 @@ export async function originalBundle(
     '包内文件名',
     '失效文件名',
     ...(invoice ? ['发票代码', '有效金额（元）'] : []),
+    ...classificationColumns(key),
   ].map((header, index) => ({
     header,
-    width: [20, 16, 32, 26, 14, 20, 18, 64, 38, 20, 20][index],
+    width: [20, 16, 32, 26, 14, 20, 18, 64, 38, 20, 20, 30, 28][index],
   }));
   sheet.views = [{ state: 'frozen', ySplit: 1 }];
   sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -50,7 +53,7 @@ export async function originalBundle(
   sheet.getColumn(6).numFmt = '#,##0.00;[Red]-#,##0.00';
   sheet.getColumn(8).alignment = sheet.getColumn(9).alignment = { wrapText: true };
   if (invoice) sheet.getColumn(11).numFmt = sheet.getColumn(6).numFmt;
-  sheet.autoFilter = invoice ? 'A1:K1' : 'A1:I1';
+  sheet.autoFilter = invoice ? 'A1:M1' : 'A1:J1';
   let size = 0,
     included = 0,
     incomplete = 0;
@@ -103,6 +106,7 @@ export async function originalBundle(
       names.join('\n'),
       failed.join('\n'),
       ...(bill ? [row.invoiceCode, row.invoiceStatus === 'void' ? 0 : amount / 100] : []),
+      ...catalog.values(row as unknown as Record<string, unknown>),
     ]);
     if (status !== '已打包') line.getCell(7).font = { bold: true, color: { argb: 'FFA14908' } };
     if (names.length + failed.length > 1)

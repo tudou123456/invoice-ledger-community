@@ -56,6 +56,8 @@ export interface PurchaseInvoiceListResult {
 }
 
 export interface PurchasePaymentRecord {
+  categoryId: number | null;
+  categoryName: string | null;
   id: number;
   supplierId: number | null;
   supplierName: string;

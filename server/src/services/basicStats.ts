@@ -1,5 +1,6 @@
 import type { AppContext } from '../db/index.js';
 import { escapeLike, placeholders } from '../lib/utils.js';
+import { categoryDescendantIds } from './categories.js';
 
 export interface BasicStats {
   invoiceCents: number;
@@ -43,8 +44,22 @@ export function directoryFilter(keyword?: string) {
   };
 }
 
-export function directoryTotals(ctx: AppContext, purchase: boolean, keyword?: string) {
-  const { sql, params } = directoryFilter(keyword);
+export function directoryScope(ctx: AppContext, keyword?: string, categoryId?: number) {
+  const filter = directoryFilter(keyword);
+  if (categoryId === 0) filter.sql += ' AND p.category_id IS NULL';
+  else if (categoryId) {
+    filter.sql += ' AND p.category_id IN (SELECT value FROM json_each(?))';
+    filter.params.push(JSON.stringify(categoryDescendantIds(ctx, categoryId)));
+  }
+  return filter;
+}
+export function directoryTotals(
+  ctx: AppContext,
+  purchase: boolean,
+  keyword?: string,
+  categoryId?: number,
+) {
+  const { sql, params } = directoryScope(ctx, keyword, categoryId);
   const prefix = purchase ? 'purchase_' : '',
     key = purchase ? 'supplier_id' : 'customer_id';
   const row = ctx.db

@@ -100,7 +100,8 @@ export function listSuppliers(ctx: AppContext, filters: SupplierFilters): ListRe
     );
     params.push(like, like, like, like);
   }
-  if (filters.categoryId) {
+  if (filters.categoryId === 0) where.push('s.category_id IS NULL');
+  else if (filters.categoryId) {
     const ids = categoryDescendantIds(ctx, filters.categoryId);
     where.push(`s.category_id IN (${placeholders(ids)})`);
     params.push(...ids);

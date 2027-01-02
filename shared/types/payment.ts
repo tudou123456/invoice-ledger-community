@@ -12,6 +12,8 @@ export interface Attachment {
 }
 
 export interface PaymentRecord {
+  categoryId: number | null;
+  categoryName: string | null;
   id: number;
   customerId: number | null;
   customerName: string;

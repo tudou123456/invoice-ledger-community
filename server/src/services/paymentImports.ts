@@ -101,6 +101,10 @@ export interface ImportBatch {
   amountCents: number;
 }
 export interface PaymentImportHost {
+  review?: (
+    source: Awaited<ReturnType<typeof readSheet>>,
+    result: ReturnType<typeof evaluatePaymentSheet>,
+  ) => void;
   authorize: (req: Request, userId: number, key: PaymentTarget) => boolean;
   begin: (info: ImportBatch) => (row: PaymentRow) => number;
 }
@@ -116,6 +120,7 @@ export function paymentImports(ctx: AppContext, host: PaymentImportHost) {
     const source = await readSheet(req.file.buffer, true);
     const result = evaluate(key, source, opts.rule);
     const canAddParty = host.authorize(req, userId, key);
+    host.review?.(source, result);
     const rule = result.rule;
     const rows = result.rows;
     const valid = !!rule && result.issues.length === 0 && rows.length === source.rows.length;

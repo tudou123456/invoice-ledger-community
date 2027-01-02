@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   BarChartOutlined,
   DashboardOutlined,
+  FolderOpenOutlined,
   FileTextOutlined,
   SettingOutlined,
   TeamOutlined,
@@ -64,6 +65,16 @@ export interface SideNavigation {
 
 const SETTINGS_VIEW_PERMISSIONS = ['settings.view'];
 
+const catalogPage: NavPage = {
+  key: '/categories',
+  label: '分类管理',
+  shortLabel: '分类',
+  icon: <FolderOpenOutlined />,
+  group: '档案库',
+  view: 'sales.categories.view',
+  order: 70,
+  peer: '/purchase/categories',
+};
 const SALES_NAV: SideNavigation = {
   title: '销售管理',
   subtitle: '销售发票归档、收款核对与统计分析',
@@ -150,6 +161,7 @@ const SALES_NAV: SideNavigation = {
       },
       createPath: '/customers?new=1',
     },
+    catalogPage,
     {
       key: '/reports',
       label: '经营月报',
@@ -258,6 +270,12 @@ const PURCHASE_NAV: SideNavigation = {
         path: '/purchase/suppliers?new=1',
       },
       createPath: '/purchase/suppliers?new=1',
+    },
+    {
+      ...catalogPage,
+      key: '/purchase/categories',
+      view: 'purchase.categories.view',
+      peer: '/categories',
     },
     {
       key: '/purchase/reports',

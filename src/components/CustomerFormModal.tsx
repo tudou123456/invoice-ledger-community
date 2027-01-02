@@ -1,5 +1,6 @@
 import { App, Modal, Form, Row, Col, Input } from 'antd';
 import { useState } from 'react';
+import { ClassificationFields } from '@/features/catalog/Classification';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, invalidate, requestKey, type Party } from '@/api/client';
 import { SIDE_TERMS, type BusinessSide } from '@/lib/businessTerms';
@@ -30,7 +31,11 @@ export function CustomerFormModal({
     try {
       const unit = await api<Party>(
         '/api/v1/' + terms.directory + (record ? '/' + record.id : ''),
-        { method: record ? 'PUT' : 'POST', body: values, headers: { 'Idempotency-Key': key } },
+        {
+          method: record ? 'PUT' : 'POST',
+          body: { ...values, categoryId: values.categoryId ?? null },
+          headers: { 'Idempotency-Key': key },
+        },
       );
       setKey(requestKey());
       await invalidate(client);
@@ -96,6 +101,9 @@ export function CustomerFormModal({
             <Form.Item name="phone" label="联系电话">
               <Input placeholder="选填" maxLength={40} />
             </Form.Item>
+          </Col>
+          <Col span={24}>
+            <ClassificationFields />
           </Col>
           <Col span={24}>
             <Form.Item name="note" label="备注">

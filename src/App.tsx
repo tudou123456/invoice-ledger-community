@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import './styles/catalog.css';
 import { Route, Routes, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { LoginPage } from './features/auth/LoginPage';
@@ -8,6 +9,7 @@ const Ledger = lazy(() => import('./pages/CustomerLedgerPage'));
 const Entries = lazy(() => import('./pages/InvoicesPage'));
 const Directory = lazy(() => import('./pages/CustomersPage'));
 const Reports = lazy(() => import('./pages/ReportsPage'));
+const Categories = lazy(() => import('./pages/CategoriesPage'));
 const Settings = lazy(() => import('./pages/SettingsPage'));
 export default function App() {
   return (
@@ -32,6 +34,10 @@ export default function App() {
                 element={<Entries key={side + 'p'} side={side} invoice={false} />}
               />
               <Route path={prefix + '/reports'} element={<Reports key={side} side={side} />} />
+              <Route
+                path={prefix + '/categories'}
+                element={<Categories key={side} side={side} />}
+              />
               <Route path={prefix + '/settings'} element={<Settings side={side} />} />
             </Route>
           );

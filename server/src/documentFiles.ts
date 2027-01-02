@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { AppContext } from './db/index.js';
 import type { Resource } from './records.js';
+import { categoryDescendantIds } from './services/categories.js';
 import { attachmentAbsolutePath, type AttachmentRow } from './services/attachments.js';
 import { sniffFileSignature } from '../../shared/fileSignature.js';
 
@@ -51,6 +52,7 @@ export function originalStatus(ctx: AppContext, files: FileInfo[], reuse = false
 type Where = { sql: string; params: (string | number)[] };
 export type DocumentFilter = (base: Where) => Where;
 type Filters = {
+  categoryId?: number;
   minCents?: number;
   maxCents?: number;
   original?: 'pending' | 'missing' | 'ready' | 'unavailable';
@@ -75,11 +77,15 @@ function source(key: Resource) {
 export function documentFilter(ctx: AppContext, key: Resource, filters: Filters): DocumentFilter {
   const { invoice, alias, join } = source(key);
   const { minCents, maxCents, original } = filters;
+  const uncategorized = filters.categoryId === 0;
+  const paymentCategories =
+    !invoice && filters.categoryId ? categoryDescendantIds(ctx, filters.categoryId) : null;
   const amount = invoice ? 'ABS(i.amount_incl_tax_cents)' : 'p.amount_cents';
   // One request can ask for both invoice status counts and a multi-page export.
   const cache = new Map<string, Where>();
   return (base) => {
-    if (minCents == null && maxCents == null && !original) return base;
+    if (minCents == null && maxCents == null && !original && !uncategorized && !paymentCategories)
+      return base;
     const signature = JSON.stringify(base);
     const cached = cache.get(signature);
     if (cached) return cached;
@@ -89,6 +95,9 @@ export function documentFilter(ctx: AppContext, key: Resource, filters: Filters)
       sql += (sql ? ' AND ' : 'WHERE ') + condition;
       if (value != null) params.push(value);
     }
+    if (uncategorized) and(alias + '.category_id IS NULL');
+    if (paymentCategories)
+      and('p.category_id IN (SELECT value FROM json_each(?))', JSON.stringify(paymentCategories));
     if (minCents != null) and(amount + ' >= ?', minCents);
     if (maxCents != null) and(amount + ' <= ?', maxCents);
     if (original === 'pending' && invoice) and("i.invoice_status != 'void'");

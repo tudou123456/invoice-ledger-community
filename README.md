@@ -1,32 +1,40 @@
 # 票册 · 开源发票与收付款台账
 
-**[下载 v0.2.0 源码包](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip) · [SHA-256 校验文件](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip.sha256) · [安装与试用](#第一次打开) · [在线对账示例](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看 25 秒演示](https://tudou123456.github.io/invoice-ledger-community/#video)**
+**[下载 v0.3.0 源码包](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.3.0/invoice-ledger-community-0.3.0.zip) · [SHA-256 校验文件](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.3.0/invoice-ledger-community-0.3.0.zip.sha256) · [安装与试用](#第一次打开) · [在线对账示例](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看 25 秒演示](https://tudou123456.github.io/invoice-ledger-community/#video)**
 
 票册给用 Excel 管发票和流水的小团队用。销售看客户的开票和收款，采购看供应商的收票和付款。按户查明细、看发票原件、导出对账单。**MIT 开源，账本保存在你部署的设备上。**
 
-## v0.2.0 · 月底把票和凭证交给会计
+## v0.3.0 · 分类管理
+
+在「档案库 → 分类管理」按部门、项目或用途建立多级分类。客户、供应商、发票和收付款共用一套分类。点一个数字，就能查看这一类和所有子分类下的记录。旧账可以从「未分类」开始整理。
+
+[![分类管理，核对各分类下的客户、供应商、发票和收付款数量](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/catalog.png)](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/catalog.png)
+
+[怎么整理旧账](#分类与标签) · [批量归类](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/batch.png) · [手机分类管理](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/mobile-catalog.png) · [发票标签](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/tags.png) · [手机筛选](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/chooser.png)
+
+## 月底把票和凭证交给会计
 
 拿到一笔银行回单，可以按金额和收付款方式找出对应记录。交账前，从工作台打开本月待补清单，核对原单并补传文件。最后按月份和单位筛选，点「打包原件」，一次下载符合条件的原件和 Excel 清单。
 
-[![电脑端已开发票列表，可按月份、金额和状态筛选，在同一页补传或打包原件](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/desktop.png)](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/desktop.png)
+[![电脑端已开发票列表，可按月份、金额和状态筛选，在同一页补传或打包原件](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/desktop.png)](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/desktop.png)
 
 手机上也能从待补清单直接打开原单，复制票号、查看单位台账，或选择文件「补传并复查」。
 
 <p align="center">
-  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/pending.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/pending.png" width="32%" alt="手机端本月待补的三张发票，不含作废票" /></a>
-  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/detail.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/detail.png" width="32%" alt="手机端发票详情，核对票号和单位后补传原件" /></a>
-  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/payment.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/payment.png" width="32%" alt="手机端付款管理，查看付款方式并补传凭证" /></a>
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/pending.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/pending.png" width="32%" alt="手机端本月待补的三张发票，不含作废票" /></a>
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/detail.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/detail.png" width="32%" alt="手机端发票详情，核对票号和单位后补传原件" /></a>
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/payment.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/payment.png" width="32%" alt="手机端付款管理，查看付款方式并补传凭证" /></a>
 </p>
 
-[按金额查账和批量下载原件](#按金额查账和批量下载原件) · [看手机发票列表](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/phone.png) · [浏览全部截图](https://tudou123456.github.io/invoice-ledger-community/#screens) · [版本说明](https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.2.0)
+[按金额查账和批量下载原件](#按金额查账和批量下载原件) · [看手机发票列表](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/phone.png) · [浏览全部截图](https://tudou123456.github.io/invoice-ledger-community/#screens) · [版本说明](https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.3.0)
 
 ## 本月开了 10 万元的票，只收到 7 万元，还差 3 万元吗？
 
 下面的示例里，书店在上月预付了 3 万元。本月开票 10 万元，再收到 7 万元。只看本月，票比款多 3 万元。把日期切到「全部」，两个月累计开票和收款各 10 万元。
 
-[![票册对账单示例，12 月预收 3 万元，1 月开票 10 万元并收款 7 万元，期末差额为零](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/statement.png)](https://tudou123456.github.io/invoice-ledger-community/#demo)
+[![票册对账单示例，12 月预收 3 万元，1 月开票 10 万元并收款 7 万元，期末差额为零](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/statement.png)](https://tudou123456.github.io/invoice-ledger-community/#demo)
 
-[切换日期看差额](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看客户台账](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/customers.png) · [看供应商台账](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/suppliers.png) · [看 Excel 导入](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/import.png)
+[切换日期看差额](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看客户台账](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/customers.png) · [看供应商台账](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/suppliers.png) · [看 Excel 导入](https://tudou123456.github.io/invoice-ledger-community/img/0.3.0/import.png)
 
 示例使用虚构数据。差额按往来单位汇总，单笔款项对应哪张发票需要核对原单。
 
@@ -95,14 +103,24 @@ npm start
 3. 启动会校验数据标识和版本，必要时先保存数据库快照再迁移。访问 `/api/health` 查看实际程序和数据库版本，复查记录数、合计及原件。数据库快照不含附件。
 4. 需要恢复时，用 `npm run restore -- before.zip restored-data` 恢复自己可信的备份到一个**不存在的新目录**。使用 `COMMUNITY_DATA_DIR` 指向恢复目录，确认台账、金额和原件后再切换。原始目录始终保留。已产生新记录时请先核对差异，避免旧备份覆盖新账。
 
+## 分类与标签
+
+1. **建分类**　电脑从档案库打开「分类管理」，手机从左上角菜单进入。选择「新建分类」或在已有分类旁点「子分类」，可设颜色、排序和说明。最多六级，同一上级下不能重名。改名、调整上级后原有记录仍保留关联。
+2. **给旧账归类**　点「未分类」对应的数量进入列表。按单位、月份等条件查找，点「批量归类」，选择目标并勾选本页记录。选「未分类」可清除归类。每次只处理当前页勾选的记录，已被别人改过分类时整批取消。手机在「搜索与筛选」里操作。
+3. **日常登记**　每份档案和每张单据可各选一个分类。单位分类与单据分类相互独立。例如同一供应商的不同采购可以分属不同项目。登记时点分类或标签右侧的「+」可以新建并选中。
+4. **查单据**　发票列表点「分类与标签」组合筛选业务分类、标签和内置发票类型。发票可同时使用多个标签，单据金额只统计一次。台账按单位的档案分类筛选，发票与收付款列表按单据自身分类筛选。
+5. **导入导出**　Excel 可选填「业务分类」，用完整路径，例如 `图书销售 / 门店零售`。发票可另填「发票标签」，用顿号分隔多个名称。请先建好分类和标签，导入预览会提示无法匹配的行。旧表格仍可使用。导出明细和打包原件的清单中也会保留分类信息。
+
+管理员和录入员可维护分类、标签。只读会计可以查看、筛选、下载。分类或标签在任一侧仍被引用时不能删除。删除上级分类前请移走所有子分类。普通发票、专用发票和其他发票为内置票种。
+
 ## 发票与档案导入
 
 把一份 XLSX 拖到对应列表，或点击「批量导入」。每份文件只放一张工作表，第一行写表头，最多 64 列、1000 行明细、4 MB。请取消隐藏、去掉公式和合计行。编号与税号须为文本，避免丢失前导零或长编号精度。
 
-| 列表           | 必填                                                    | 选填                       |
-| -------------- | ------------------------------------------------------- | -------------------------- |
-| 销项和进项发票 | 往来单位、开票日期、发票号码、价税合计（元）、税率（%） | 发票代码、类型、状态、备注 |
-| 客户和供应商   | 名称                                                    | 税号、联系人、电话、备注   |
+| 列表           | 必填                                                    | 选填                                           |
+| -------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| 销项和进项发票 | 往来单位、开票日期、发票号码、价税合计（元）、税率（%） | 发票代码、类型、状态、备注、业务分类、发票标签 |
+| 客户和供应商   | 名称                                                    | 税号、联系人、电话、备注、业务分类             |
 
 - 列的顺序可以不同。无法识别、表头重名或提示某列未导入时，展开「调整列或选用模板」指定列并重新预览。同一列只能用一次。
 - 税率 13% 可填 13、文本 13% 或 Excel 百分比单元格。普通数值 0.13 表示 0.13%。金额最多两位小数，负数须标为红票。类型可填普通发票、专用发票或其他发票。类型和状态留空时按普通发票、正常处理。

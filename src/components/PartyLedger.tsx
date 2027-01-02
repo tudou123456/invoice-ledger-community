@@ -18,6 +18,7 @@ import { formatDate, lastActivity } from '@/lib/format';
 import { formatMoney, formatMoneyNumber as money } from '@/lib/money';
 import { useIsMobile, useMediaQuery } from '@/lib/useMediaQuery';
 import { useLedgerScope } from '@/lib/useLedgerScope';
+import { CategoryFilter } from '@/features/catalog/Classification';
 import { LedgerStatus, LedgerStatusHead } from './LedgerStatus';
 import { FilterBar } from './ui/FilterBar';
 import { PeriodFilter } from './ui/PeriodFilter';
@@ -183,6 +184,7 @@ export function PartyLedger({ side, onOpen, onInvoice, onPayment }: Props) {
   const reset = () =>
     update({
       keyword: undefined,
+      categoryId: undefined,
       gap: undefined,
       sort: undefined,
       period: undefined,
@@ -328,9 +330,16 @@ export function PartyLedger({ side, onOpen, onInvoice, onPayment }: Props) {
           placeholder: terms.party + '名称、税号或联系人',
           onSearch: (keyword) => update({ keyword }),
         }}
-        activeCount={[filters.keyword, filters.gap, byPeriod].filter(Boolean).length}
+        activeCount={
+          [filters.keyword, filters.categoryId, filters.gap, byPeriod].filter(Boolean).length
+        }
       >
         <PeriodFilter value={period} onChange={setPeriod} />
+        <CategoryFilter
+          value={filters.categoryId}
+          onChange={(categoryId) => update({ categoryId })}
+          placeholder={terms.party + '分类'}
+        />
         <Select
           aria-label="台账排序"
           value={filters.sort ?? 'recent'}

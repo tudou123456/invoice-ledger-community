@@ -162,6 +162,7 @@ export function updatePurchaseInvoice(
       throw new ApiError(409, 'INVOICE_VOIDED', '已作废的发票不能编辑');
     }
     const normalized = normalizeInput(ctx, input, id, current.invoice_status);
+    if (input.categoryId === undefined) normalized.categoryId = current.category_id;
     const retained = retainedAmounts(input, current, normalized.invoiceStatus);
     if (retained) {
       normalized.amounts = retained;

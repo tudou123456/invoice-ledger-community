@@ -22,6 +22,7 @@ import { api, requestKey, invalidate, useCustomerOptions, useSupplierOptions } f
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { SIDE_TERMS, type BusinessSide } from '@/lib/businessTerms';
 import { invoiceFormAmounts, formatMoney } from '@/lib/money';
+import { ClassificationFields } from '@/features/catalog/Classification';
 export const methods: Record<string, string> = {
   corporate: '对公转账',
   cash: '现金',
@@ -62,6 +63,8 @@ export function InvoiceFormModal({
   const [paidAt, setPaidAt] = useState(dayjs(record?.paidAt)),
     [method, setMethod] = useState<string>(record?.method ?? 'corporate');
   const initialValues = {
+    categoryId: record?.categoryId ?? undefined,
+    tagIds: record?.tags?.map((t: { id: number }) => t.id) ?? [],
     party: unit?.name ?? record?.customerName ?? record?.supplierName,
     invoiceTypeId: record?.invoiceTypeId ?? 1,
     invoiceNo: red ? '' : record?.invoiceNo,
@@ -98,9 +101,11 @@ export function InvoiceFormModal({
       const input = {
         party: values.party.trim(),
         note: values.note,
+        categoryId: values.categoryId ?? null,
         ...(invoice
           ? {
               invoiceNo: values.invoiceNo,
+              tagIds: values.tagIds ?? [],
               invoiceCode: values.invoiceCode,
               issueDate: values.issueDate.format('YYYY-MM-DD'),
               invoiceTypeId: values.invoiceTypeId,
@@ -337,6 +342,7 @@ export function InvoiceFormModal({
             </div>
           </>
         )}
+        <ClassificationFields invoice={invoice} />
         <Form.Item name="note" label="备注">
           <Input.TextArea rows={2} maxLength={1000} />
         </Form.Item>

@@ -1,8 +1,20 @@
-# 票册 · 发票台账社区版 0.1.0
+# 票册 · 开源发票与收付款台账
 
-**[下载最新版](https://github.com/tudou123456/invoice-ledger-community/releases/latest) · [反馈问题](https://github.com/tudou123456/invoice-ledger-community/issues) · [参与开发](CONTRIBUTING.md)**
+**[点开跨月对账示例](https://tudou123456.github.io/invoice-ledger-community/) · [看 25 秒演示](https://tudou123456.github.io/invoice-ledger-community/#video) · [下载 v0.1.0](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.1.0/invoice-ledger-community-0.1.0.zip) · [安装与试用](#第一次打开)**
 
-小团队自建的进销发票和收付款台账。使用 Node.js 24 和 SQLite，界面采用 React、TypeScript 和 Ant Design。无需注册外部账号，数据保存在自己的设备上。
+票册给用 Excel 管发票和流水的小团队用。销售看客户的开票和收款，采购看供应商的收票和付款。按户查明细、看发票原件、导出对账单。**MIT 开源，账本保存在你部署的设备上。**
+
+### 本月开了 10 万元的票，只收到 7 万元，还差 3 万元吗？
+
+下面的示例里，书店在上月预付了 3 万元。本月开票 10 万元，再收到 7 万元。只看本月，票比款多 3 万元。把日期切到「全部」，两个月累计开票和收款各 10 万元。
+
+[![票册对账单示例，12 月预收 3 万元，1 月开票 10 万元并收款 7 万元，期末差额为零](https://tudou123456.github.io/invoice-ledger-community/img/statement.png)](https://tudou123456.github.io/invoice-ledger-community/)
+
+[切换日期看差额](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看客户台账](https://tudou123456.github.io/invoice-ledger-community/img/customers.png) · [看供应商台账](https://tudou123456.github.io/invoice-ledger-community/img/suppliers.png) · [看 Excel 导入](https://tudou123456.github.io/invoice-ledger-community/img/import.png) · [看手机界面](https://tudou123456.github.io/invoice-ledger-community/img/phone-all.png)
+
+示例使用虚构数据。差额按往来单位汇总，单笔款项对应哪张发票需要核对原单。
+
+### 社区版可以做什么
 
 - 管理客户与供应商，手工登记普通发票、专用发票、红票、收款和付款。金额按分计算，税率按基点保存。
 - 电脑在顶部、手机在左上角菜单中切换「销售管理」和「采购管理」。销售侧有已开发票、收款管理、客户台账和客户档案，采购侧有已收发票、付款管理、供应商台账和供应商档案。工作台和月报随当前业务切换。
@@ -10,6 +22,8 @@
 - 搜索单位或票号，按日期筛选，按筛选导出 XLSX。六种列表均可拖入表格、预览、调列和检查重复。收付款支持模板复用。
 - 上传、查看和下载原件。支持 PDF、OFD、PNG、JPG 和 WebP，单份最多 20 MB。OFD 下载后使用本地阅读器打开。
 - 管理员维护成员和备份。录入员可编辑、作废和删除。只读会计可以查阅全部台账、下载原件、导出，不可登记。
+
+使用 Node.js 24 和 SQLite，界面采用 React、TypeScript 和 Ant Design。无需外部账号。详见 [版本和校验文件](https://github.com/tudou123456/invoice-ledger-community/releases/latest)、[反馈问题](https://github.com/tudou123456/invoice-ledger-community/issues) 与 [参与开发](CONTRIBUTING.md)。
 
 ## 第一次打开
 

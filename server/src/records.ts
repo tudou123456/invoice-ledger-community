@@ -12,6 +12,7 @@ import {
 import { type AppContext } from './db/index.js';
 import { ApiError, pagination } from './lib/http.js';
 import { isValidDate } from './lib/dates.js';
+import { documentFilter } from './documentFiles.js';
 import * as c from './services/customers.js';
 import * as s from './purchase/services/suppliers.js';
 import * as i from './modules/invoices/service.js';
@@ -69,7 +70,13 @@ const payment = z
 export function parseInput(key: Resource, body: unknown) {
   return (isParty(key) ? party : key.endsWith('invoices') ? invoice : payment).parse(body);
 }
-export function list(ctx: AppContext, key: Resource, query: Record<string, unknown>) {
+const cents = z
+  .string()
+  .regex(/^\d{1,13}$/)
+  .transform(Number)
+  .optional();
+
+function prepareList(ctx: AppContext, key: Resource, query: Record<string, unknown>) {
   const filters = {
     ...pagination(query),
     ...(!isParty(key) && query[isPurchase(key) ? 'supplierId' : 'customerId'] != null
@@ -88,24 +95,54 @@ export function list(ctx: AppContext, key: Resource, query: Record<string, unkno
         dateFrom: date.optional(),
         dateTo: date.optional(),
         status: z.enum(['red', 'normal', 'void']).optional(),
+        method: payment.shape.method.optional(),
+        minCents: cents,
+        maxCents: cents,
+        original: z.enum(['pending', 'missing', 'unavailable', 'ready']).optional(),
       })
       .parse(query),
   };
   if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo)
     throw new ApiError(400, 'DATES', '请检查起止日期');
-  switch (key) {
-    case 'customers':
-      return c.listCustomers(ctx, filters);
-    case 'suppliers':
-      return s.listSuppliers(ctx, filters);
-    case 'invoices':
-      return iq.listInvoices(ctx, iq.parseListFilters(filters));
-    case 'purchase-invoices':
-      return pq.listPurchaseInvoices(ctx, pq.parsePurchaseListFilters(filters));
-    case 'payments':
-      return p.listPayments(ctx, p.parsePaymentFilters(filters));
-    case 'purchase-payments':
-      return pp.listPurchasePayments(ctx, pp.parsePurchasePaymentFilters(filters));
+  if (filters.minCents != null && filters.maxCents != null && filters.minCents > filters.maxCents)
+    throw new ApiError(400, 'RANGE', '最低金额不能高于最高金额');
+  const refine = documentFilter(ctx, key, filters);
+  return (page = filters.page, pageSize = filters.pageSize) => {
+    const input = { ...filters, page, pageSize, offset: (page - 1) * pageSize };
+    switch (key) {
+      case 'customers':
+        return c.listCustomers(ctx, input);
+      case 'suppliers':
+        return s.listSuppliers(ctx, input);
+      case 'invoices':
+        return iq.listInvoices(ctx, iq.parseListFilters(input), refine);
+      case 'purchase-invoices':
+        return pq.listPurchaseInvoices(ctx, pq.parsePurchaseListFilters(input), refine);
+      case 'payments':
+        return p.listPayments(ctx, p.parsePaymentFilters(input), refine);
+      case 'purchase-payments':
+        return pp.listPurchasePayments(ctx, pp.parsePurchasePaymentFilters(input), refine);
+    }
+  };
+}
+
+export function list(ctx: AppContext, key: Resource, query: Record<string, unknown>) {
+  return prepareList(ctx, key, query)();
+}
+
+// Read all pages with the same file checks and filters as the screen.
+export function* exportRows(
+  ctx: AppContext,
+  key: Resource,
+  query: Record<string, unknown>,
+  limit: number,
+) {
+  const read = prepareList(ctx, key, query);
+  for (let page = 1; ; page++) {
+    const { items, total } = read(page, 200);
+    if (total > limit) throw new ApiError(400, 'LIMIT', `请筛选至 ${limit} 条以内再导出`);
+    yield* items;
+    if (page * 200 >= total) break;
   }
 }
 export function detail(ctx: AppContext, key: Resource, id: number) {

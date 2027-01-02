@@ -203,7 +203,7 @@ export function CommandPalette({ open, onClose, side = 'sales' }: CommandPalette
                   onClick={() =>
                     run(() =>
                       navigate(
-                        `/invoices?view=all&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
+                        `/invoices?detail=${invoice.id}&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
                       ),
                     )
                   }
@@ -233,7 +233,7 @@ export function CommandPalette({ open, onClose, side = 'sales' }: CommandPalette
                   onClick={() =>
                     run(() =>
                       navigate(
-                        `/purchase/invoices?view=all&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
+                        `/purchase/invoices?detail=${invoice.id}&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
                       ),
                     )
                   }

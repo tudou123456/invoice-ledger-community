@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs';
 import { readSheet } from './lib/ledgerSheet.js';
 import type { AppContext } from './db/index.js';
 import { ApiError } from './lib/http.js';
-import { isParty, list, type Resource, parseInput } from './records.js';
+import { isParty, exportRows, type Resource, parseInput } from './records.js';
 import { parseMoneyToCents } from '../../shared/money.js';
 import { PROOF_METHODS } from '../../shared/types.js';
 import { normalizeDate } from './lib/dates.js';
@@ -84,12 +84,8 @@ export async function exportSheet(ctx: AppContext, key: Resource, query: Row, bl
     if (title.endsWith('（元）')) sheet.getColumn(i + 1).numFmt = '#,##0.00';
   });
   if (!blank) {
-    for (let page = 1; ; page++) {
-      const { items, total } = list(ctx, key, { ...query, page, pageSize: 200 });
-      if (total > 20000) throw new ApiError(400, 'LIMIT', '请筛选至两万条以内导出');
-      for (const row of items) sheet.addRow(values(key, row as unknown as Row));
-      if (page * 200 >= total) break;
-    }
+    for (const row of exportRows(ctx, key, query, 20000))
+      sheet.addRow(values(key, row as unknown as Row));
   }
   return Buffer.from(await book.xlsx.writeBuffer());
 }

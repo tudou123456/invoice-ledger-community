@@ -1,25 +1,41 @@
 # 票册 · 开源发票与收付款台账
 
-**[点开跨月对账示例](https://tudou123456.github.io/invoice-ledger-community/) · [看 25 秒演示](https://tudou123456.github.io/invoice-ledger-community/#video) · [下载 v0.1.0](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.1.0/invoice-ledger-community-0.1.0.zip) · [安装与试用](#第一次打开)**
+**[下载 v0.2.0 源码包](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip) · [SHA-256 校验文件](https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip.sha256) · [安装与试用](#第一次打开) · [在线对账示例](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看 25 秒演示](https://tudou123456.github.io/invoice-ledger-community/#video)**
 
 票册给用 Excel 管发票和流水的小团队用。销售看客户的开票和收款，采购看供应商的收票和付款。按户查明细、看发票原件、导出对账单。**MIT 开源，账本保存在你部署的设备上。**
 
-### 本月开了 10 万元的票，只收到 7 万元，还差 3 万元吗？
+## v0.2.0 · 月底把票和凭证交给会计
+
+拿到一笔银行回单，可以按金额和收付款方式找出对应记录。交账前，从工作台打开本月待补清单，核对原单并补传文件。最后按月份和单位筛选，点「打包原件」，一次下载符合条件的原件和 Excel 清单。
+
+[![电脑端已开发票列表，可按月份、金额和状态筛选，在同一页补传或打包原件](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/desktop.png)](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/desktop.png)
+
+手机上也能从待补清单直接打开原单，复制票号、查看单位台账，或选择文件「补传并复查」。
+
+<p align="center">
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/pending.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/pending.png" width="32%" alt="手机端本月待补的三张发票，不含作废票" /></a>
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/detail.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/detail.png" width="32%" alt="手机端发票详情，核对票号和单位后补传原件" /></a>
+  <a href="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/payment.png"><img src="https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/payment.png" width="32%" alt="手机端付款管理，查看付款方式并补传凭证" /></a>
+</p>
+
+[按金额查账和批量下载原件](#按金额查账和批量下载原件) · [看手机发票列表](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/phone.png) · [浏览全部截图](https://tudou123456.github.io/invoice-ledger-community/#screens) · [版本说明](https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.2.0)
+
+## 本月开了 10 万元的票，只收到 7 万元，还差 3 万元吗？
 
 下面的示例里，书店在上月预付了 3 万元。本月开票 10 万元，再收到 7 万元。只看本月，票比款多 3 万元。把日期切到「全部」，两个月累计开票和收款各 10 万元。
 
-[![票册对账单示例，12 月预收 3 万元，1 月开票 10 万元并收款 7 万元，期末差额为零](https://tudou123456.github.io/invoice-ledger-community/img/statement.png)](https://tudou123456.github.io/invoice-ledger-community/)
+[![票册对账单示例，12 月预收 3 万元，1 月开票 10 万元并收款 7 万元，期末差额为零](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/statement.png)](https://tudou123456.github.io/invoice-ledger-community/#demo)
 
-[切换日期看差额](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看客户台账](https://tudou123456.github.io/invoice-ledger-community/img/customers.png) · [看供应商台账](https://tudou123456.github.io/invoice-ledger-community/img/suppliers.png) · [看 Excel 导入](https://tudou123456.github.io/invoice-ledger-community/img/import.png) · [看手机界面](https://tudou123456.github.io/invoice-ledger-community/img/phone-all.png)
+[切换日期看差额](https://tudou123456.github.io/invoice-ledger-community/#demo) · [看客户台账](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/customers.png) · [看供应商台账](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/suppliers.png) · [看 Excel 导入](https://tudou123456.github.io/invoice-ledger-community/img/0.2.0/import.png)
 
 示例使用虚构数据。差额按往来单位汇总，单笔款项对应哪张发票需要核对原单。
 
-### 社区版可以做什么
+## 社区版可以做什么
 
 - 管理客户与供应商，手工登记普通发票、专用发票、红票、收款和付款。金额按分计算，税率按基点保存。
 - 电脑在顶部、手机在左上角菜单中切换「销售管理」和「采购管理」。销售侧有已开发票、收款管理、客户台账和客户档案，采购侧有已收发票、付款管理、供应商台账和供应商档案。工作台和月报随当前业务切换。
 - 从工作台看近六个月趋势，按单位核对跨月票款差额和待补原件。在客户或供应商台账打印对账单、保存 PDF 或导出 Excel。
-- 搜索单位或票号，按日期筛选，按筛选导出 XLSX。六种列表均可拖入表格、预览、调列和检查重复。收付款支持模板复用。
+- 搜索单位或票号，按日期、金额、原件状态和收付款方式筛选，导出 Excel 或打包原件。六种列表均可拖入表格、预览、调列和检查重复。收付款支持模板复用。
 - 上传、查看和下载原件。支持 PDF、OFD、PNG、JPG 和 WebP，单份最多 20 MB。OFD 下载后使用本地阅读器打开。
 - 管理员维护成员和备份。录入员可编辑、作废和删除。只读会计可以查阅全部台账、下载原件、导出，不可登记。
 
@@ -121,6 +137,16 @@ npm run rules:check -- examples/sales-payment.json
 ```
 
 该命令仅校验模板和其中的样例，无需启动服务或打开账本。
+
+## 按金额查账和批量下载原件
+
+从 0.2.0 起，已开发票、已收发票、收款管理和付款管理共用以下操作。手机上先点「搜索与筛选」，查好后点「查看结果」。
+
+1. **按金额找单据**　点「本月」或「上月」选整月，再点一次取消。选择「金额筛选」，输入精确金额，或选择包含上下限的范围。只填一端也可以。发票按价税合计查找，红票查找时填正数，合计时扣减。电脑上可点正常、红票、作废的张数切换。收付款可按对公转账、现金、承兑或其他方式缩小范围。
+2. **补齐原件**　从工作台点「待补发票原件」或待补的收付款凭证，直接查看本月未上传或失效的单据。待补清单不含作废票。点击「补传」或「修复」核对原单并上传。详情里可以复制票号或打开该单位台账。
+3. **交给会计**　电脑点「打包原件」，手机点「导出 → 打包原件」。ZIP 包含全部符合筛选条件的可用原件和一份 `原件清单.xlsx`，跨页导出。每条单据占一行，多份文件会列在同一行。缺件和失效文件会单独标明，全部缺件时只生成清单。只读会计可以下载，不能补传。
+
+核对发票清单时请汇总「有效金额」列，作废票在该列记为零。每次最多打包 1,000 条记录，原件合计最多 100 MB。超出时请按日期或单位分批下载。原件包包含往来单位和票据信息，请妥善保管。恢复账本需要系统设置中的完整备份。
 
 ## 经营月报与补齐原件
 

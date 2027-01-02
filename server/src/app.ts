@@ -21,6 +21,8 @@ import {
   type Resource,
 } from './records.js';
 import { archive } from './archive.js';
+import { originalBundle } from './originalBundle.js';
+import { withOriginals, originalAvailable } from './documentFiles.js';
 import { ApiError, parsePositiveInt, sendXlsx } from './lib/http.js';
 import { submitRecord } from './services/submission.js';
 import {
@@ -34,7 +36,7 @@ import { sheetPreviews } from './sheetPreview.js';
 import { exportSheet, importSheet } from './sheets.js';
 import { paymentImports, isPaymentTarget, importSource } from './paymentImports.js';
 import { customerStats, supplierStats, directoryTotals } from './services/basicStats.js';
-import { documentInfo, originalAvailable, supplement } from './originals.js';
+import { documentInfo, supplement } from './originals.js';
 import { registerTemplates } from './templates.js';
 import { registerLedger } from './ledger.js';
 import { registerStatements } from './statements.js';
@@ -171,8 +173,22 @@ export function createCommunity(
           typeof req.query.keyword === 'string' ? req.query.keyword.trim() : undefined;
         return res.json({ ...result, totals: directoryTotals(ctx, isPurchase(key), keyword) });
       }
-      res.json(result);
+      res.json({ ...result, items: withOriginals(ctx, key, result.items) });
     });
+    if (!isParty(key)) {
+      app.get(route + '/originals', async (req, res) => {
+        if (preparing) throw new ApiError(409, 'BUSY', '正在生成压缩包，请稍后重试');
+        preparing = true;
+        try {
+          const { bytes, included, incomplete } = await originalBundle(ctx, key, req.query);
+          res.set('X-Original-Files', String(included));
+          res.set('X-Incomplete-Records', String(incomplete));
+          res.attachment(key + '-originals.zip').send(bytes);
+        } finally {
+          preparing = false;
+        }
+      });
+    }
     app.get(route + '/sheet', async (req, res) => {
       sendXlsx(
         res,

@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/types.js';
 import type { InvoiceStatus } from '../../../../../shared/types.js';
 import type { AppContext } from '../../../db/index.js';
+import type { DocumentFilter } from '../../../documentFiles.js';
 import { readInvoiceMethod, type InvoiceMethodFilter } from '../../../../../shared/types.js';
 import { ApiError, pagination } from '../../../lib/http.js';
 import { normalizeDate } from '../../../lib/dates.js';
@@ -183,8 +184,9 @@ function redCountSql(alias = ''): string {
 export function listPurchaseInvoices(
   ctx: AppContext,
   filters: PurchaseInvoiceFilters,
+  refine: DocumentFilter,
 ): PurchaseInvoiceListResult {
-  const where = buildPurchaseInvoiceWhere(ctx, filters);
+  const where = refine(buildPurchaseInvoiceWhere(ctx, filters));
   const sortMap: Record<string, string> = {
     issueDateDesc: 'i.issue_date DESC, i.id DESC',
     issueDateAsc: 'i.issue_date ASC, i.id ASC',
@@ -231,7 +233,7 @@ export function listPurchaseInvoices(
     void_count: totalRow.void_count,
   };
   if (filters.status) {
-    const summaryWhere = buildPurchaseInvoiceWhere(ctx, { ...filters, status: undefined });
+    const summaryWhere = refine(buildPurchaseInvoiceWhere(ctx, { ...filters, status: undefined }));
     summaryRow = ctx.db
       .prepare(
         `SELECT COUNT(*) AS total,

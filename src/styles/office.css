@@ -1111,6 +1111,321 @@
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
+.amount-footer,
+.document-exports,
+.amount-fields,
+.document-chips,
+.original-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.amount-footer > :first-child {
+  margin-right: auto;
+}
+.amount-form {
+  padding-block: 12px 6px;
+  display: grid;
+  gap: 15px;
+}
+.amount-fields {
+  color: var(--muted);
+}
+.amount-fields .ant-input-affix-wrapper {
+  min-width: 0;
+  height: 40px;
+}
+.amount-form [role='alert'] {
+  color: var(--danger);
+}
+.amount-trigger.ant-btn {
+  max-width: 100%;
+}
+.amount-trigger > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.document-chips {
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.document-chips .ant-tag {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border-color: transparent;
+  margin: 0;
+  padding-block: 2px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.document-summary .invoice-summary__amounts > span + span {
+  padding-left: 18px;
+  border-left: 1px solid var(--border);
+}
+.document-summary .invoice-summary__amounts .money {
+  font-variant-numeric: tabular-nums;
+}
+.document-summary .invoice-summary__counts {
+  gap: 10px;
+}
+.task-grid strong.is-empty {
+  color: var(--muted);
+}
+.document-summary .ant-segmented {
+  font-size: 13px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.document-summary .ant-segmented-item-selected {
+  color: var(--brand);
+  font-weight: 600;
+}
+.document-months {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+.document-months button {
+  font: inherit;
+  font-size: 13px;
+  flex: 1;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  color: #475569;
+  background: transparent;
+  padding-inline: 8px;
+  cursor: pointer;
+}
+.document-months button:is(:hover, [aria-pressed='true']) {
+  background: white;
+  color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+.filter-sheet__body .document-months button {
+  height: 36px;
+}
+.document-summary .ant-btn {
+  color: var(--muted);
+}
+.pending-hint {
+  color: #92400e;
+  background: #fff7e6;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.invoice-table .invoice-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.invoice-table .record-note,
+.invoice-table .document-party {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.invoice-table .large-amount {
+  font-size: 12px;
+  letter-spacing: -0.03em;
+}
+.invoice-table .is-void .money {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.original-cell {
+  font-size: 13px;
+  gap: 5px;
+  color: var(--muted);
+}
+.original-cell a,
+.original-cell button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  gap: 4px;
+  color: var(--brand);
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.original-cell a[download] {
+  min-width: 26px;
+  font-size: 14px;
+}
+.original-cell button {
+  font: inherit;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  background: var(--brand-soft);
+}
+.original-cell.is-missing button {
+  background: #fff7e6;
+  color: #984b08;
+}
+.original-cell.is-unavailable,
+.original-cell.is-unavailable button {
+  color: #b42318;
+  background: #fff1f0;
+  border-radius: 6px;
+  width: fit-content;
+}
+.original-cell button:hover,
+.original-cell a:hover {
+  text-decoration: underline;
+}
+.document-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.document-actions .original-cell > :is(button, a) {
+  min-height: 34px;
+  min-width: 34px;
+}
+.document-actions .ant-btn {
+  min-height: 34px;
+  padding-inline: 6px;
+}
+.document-detail .ant-drawer-title,
+.document-detail .ant-space-item,
+.document-file > span,
+.document-detail .ant-descriptions-item-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.document-detail .ant-drawer-header-title {
+  min-width: 0;
+}
+.document-detail .document-number {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.document-detail .ant-descriptions-item-label {
+  width: 98px;
+  white-space: nowrap;
+}
+.document-ledger {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 13px;
+}
+.document-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  gap: 10px;
+}
+.document-file > span {
+  flex: 1 1 230px;
+}
+.document-file b {
+  color: var(--danger);
+}
+.document-upload .text-muted {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.document-upload .ant-space,
+.document-upload .ant-space-item {
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .document-detail .ant-drawer-body {
+    padding: 14px;
+  }
+  .document-detail .ant-drawer-header {
+    padding: 14px 12px;
+  }
+  .document-detail .ant-descriptions-item-label {
+    width: 86px;
+  }
+  .document-upload .ant-btn {
+    padding-inline: 10px;
+  }
+  .document-detail .ant-alert {
+    padding: 12px;
+  }
+  .page-actions > .ant-space:has(.document-export-menu) {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap !important;
+  }
+  .page-actions > .ant-space:has(.document-export-menu) .ant-space-item {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .page-actions > .ant-space:has(.document-export-menu) .ant-btn {
+    width: 100%;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .page-actions > .ant-space:has(.document-export-menu) .ant-space-item:only-child {
+    flex: 0 1 auto;
+    min-width: 92px;
+  }
+  .invoice-table.ant-card:has(.mobile-list) {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .invoice-table .mobile-list {
+    padding: 0;
+  }
+  .document-summary .invoice-summary__counts:not(:has(.pending-hint)) {
+    width: auto;
+    margin-left: auto;
+    gap: 6px;
+  }
+  .document-summary .invoice-summary__counts .ant-btn {
+    width: 30px;
+    height: 32px;
+  }
+  .document-summary .invoice-summary__amounts {
+    max-width: 100%;
+  }
+  .document-summary .invoice-summary__amounts .money {
+    overflow-wrap: anywhere;
+  }
+  .filter-sheet__body .amount-trigger {
+    height: 42px;
+  }
+  .invoice-table .mobile-card__head {
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .invoice-table .mobile-card__head .cell-strong {
+    flex: 1 1 110px;
+    display: -webkit-box;
+    overflow: hidden;
+  }
+  .invoice-table .mobile-card__head .money {
+    margin-left: auto;
+    font-size: 16px;
+  }
+  .document-summary .invoice-summary__amounts {
+    gap: 8px 14px;
+  }
+  .document-summary .invoice-summary__amounts > span + span {
+    padding-left: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .page-actions > .ant-space:has(.document-export-menu) .ant-btn > .ant-btn-icon {
+    display: none;
+  }
+}
 .invoice-table .ant-table-cell :is(.money, .cell-strong) {
   white-space: normal;
   overflow-wrap: anywhere;

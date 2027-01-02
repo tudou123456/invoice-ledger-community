@@ -17,6 +17,7 @@ import { useCan } from '@/features/auth/AuthContext';
 
 /** 工作台通用指标，销售/采购各自映射到这个结构。 */
 export interface WorkbenchKpis {
+  month: string;
   monthAmountCents: number;
   monthPaidCents: number;
   monthCount: number;
@@ -31,6 +32,10 @@ interface TrendPointLike {
   paidCents: number;
 }
 type Navigate = (path: string) => void;
+function monthDates(month: string) {
+  const start = dayjs(month + '-01');
+  return '?dateFrom=' + month + '-01&dateTo=' + start.endOf('month').format('YYYY-MM-DD');
+}
 function monthDelta(current: number, previous: number | undefined, compact = false): ReactNode {
   if (previous === undefined) return null;
   if (previous === 0) {
@@ -62,9 +67,7 @@ export function MonthCockpitCard({
   const can = useCan();
   const current = trend[trend.length - 1];
   const previous = trend[trend.length - 2];
-  const from = dayjs().startOf('month').format('YYYY-MM-DD');
-  const to = dayjs().endOf('month').format('YYYY-MM-DD');
-  const dates = '&dateFrom=' + from + '&dateTo=' + to;
+  const dates = monthDates(kpis.month);
   const rows = [
     {
       key: 'invoice',
@@ -72,7 +75,7 @@ export function MonthCockpitCard({
       value: kpis.monthAmountCents,
       count: `${kpis.monthCount} 张${terms.invoice}`,
       delta: monthDelta(current?.amountCents ?? 0, previous?.amountCents, isMobile),
-      path: terms.invoicePath + '?view=all' + dates,
+      path: terms.invoicePath + dates,
       definition: METRIC_DEFS.invoiceAmount.definition,
       permission: `${side}.invoices.view`,
     },
@@ -82,7 +85,7 @@ export function MonthCockpitCard({
       value: kpis.monthPaidCents,
       count: '',
       delta: monthDelta(current?.paidCents ?? 0, previous?.paidCents, isMobile),
-      path: terms.paymentPath + '?tab=payments' + dates,
+      path: terms.paymentPath + dates,
       definition: METRIC_DEFS.paymentAmount.definition,
       permission: `${side}.payments.view`,
     },
@@ -140,31 +143,35 @@ export function ActionInbox({
   const terms = SIDE_TERMS[side];
   // 每一项点击都跳到对应页面，按目标页面的「查看」权限显示
   const path = terms.partyPath + '/ledger?period=month&gap=';
-  const reports = (side === 'sales' ? '' : '/purchase') + '/reports?check=';
+  const pending = monthDates(kpis.month) + '&original=pending';
   const items = [
     {
       title: '票多于款',
       icon: <BankOutlined />,
       value: formatMoney(kpis.pending),
+      empty: kpis.pending === 0,
       path: path + 'moreBills',
     },
     {
       title: '款多于票',
       icon: <WalletOutlined />,
       value: formatMoney(kpis.excess),
+      empty: kpis.excess === 0,
       path: path + 'morePayments',
     },
     {
       title: '待补发票原件',
       icon: <FileTextOutlined />,
       value: kpis.bills + ' 张',
-      path: reports + 'invoice',
+      empty: kpis.bills === 0,
+      path: terms.invoicePath + pending,
     },
     {
       title: '待补' + terms.payment + '凭证',
       icon: <FileSearchOutlined />,
       value: kpis.proofs + ' 笔',
-      path: reports + 'payment',
+      empty: kpis.proofs === 0,
+      path: terms.paymentPath + pending,
     },
   ];
   if (!items.length) return null;
@@ -178,7 +185,7 @@ export function ActionInbox({
               {item.title}
               <ArrowRightOutlined />
             </span>
-            <strong>{item.value}</strong>
+            <strong className={item.empty ? 'is-empty' : undefined}>{item.value}</strong>
           </button>
         ))}
       </div>

@@ -104,6 +104,7 @@ export default function DashboardPage({ side }: { side: BusinessSide }) {
     paidCents: r.paid,
   }));
   const workbenchKpis: WorkbenchKpis = {
+    month: data.months[data.months.length - 1].month,
     monthAmountCents: kpis.invoiceCents,
     monthCount: kpis.invoiceCount,
     monthPaidCents: kpis.paidCents,
@@ -252,7 +253,7 @@ export default function DashboardPage({ side }: { side: BusinessSide }) {
                       canOpenInvoices
                         ? () =>
                             navigate(
-                              `${terms.invoicePath}?view=all&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
+                              `${terms.invoicePath}?detail=${invoice.id}&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
                             )
                         : undefined
                     }
@@ -262,7 +263,7 @@ export default function DashboardPage({ side }: { side: BusinessSide }) {
                             if (event.key === 'Enter' || event.key === ' ') {
                               event.preventDefault();
                               navigate(
-                                `${terms.invoicePath}?view=all&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
+                                `${terms.invoicePath}?detail=${invoice.id}&keyword=${encodeURIComponent(invoice.invoiceNo)}`,
                               );
                             }
                           }

@@ -6,6 +6,7 @@ import type {
   Tag,
 } from '../../../../shared/types.js';
 import type { AppContext } from '../../db/index.js';
+import type { DocumentFilter } from '../../documentFiles.js';
 import { readInvoiceMethod, type InvoiceMethodFilter } from '../../../../shared/types.js';
 import { ApiError, pagination } from '../../lib/http.js';
 import { normalizeDate } from '../../lib/dates.js';
@@ -159,8 +160,12 @@ export function buildInvoiceWhere(
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params };
 }
 
-export function listInvoices(ctx: AppContext, filters: InvoiceFilters): InvoiceListResult {
-  const where = buildInvoiceWhere(ctx, filters);
+export function listInvoices(
+  ctx: AppContext,
+  filters: InvoiceFilters,
+  refine: DocumentFilter,
+): InvoiceListResult {
+  const where = refine(buildInvoiceWhere(ctx, filters));
   const sortMap: Record<string, string> = {
     issueDateDesc: 'i.issue_date DESC, i.id DESC',
     issueDateAsc: 'i.issue_date ASC, i.id ASC',
@@ -207,7 +212,7 @@ export function listInvoices(ctx: AppContext, filters: InvoiceFilters): InvoiceL
     void_count: totalRow.void_count,
   };
   if (filters.status) {
-    const summaryWhere = buildInvoiceWhere(ctx, { ...filters, status: undefined });
+    const summaryWhere = refine(buildInvoiceWhere(ctx, { ...filters, status: undefined }));
     summaryRow = ctx.db
       .prepare(
         `SELECT COUNT(*) AS total,

@@ -6,7 +6,7 @@ import { ApiError, pagination, sendXlsx } from './lib/http.js';
 import { todayString } from './lib/dates.js';
 import { PROOF_METHODS } from '../../shared/types.js';
 import { customerStats, supplierStats, directoryFilter } from './services/basicStats.js';
-import { originalStatus } from './originals.js';
+import { originalStatus } from './documentFiles.js';
 
 const query = z.object({
   side: z.enum(['sales', 'purchase']).default('sales'),

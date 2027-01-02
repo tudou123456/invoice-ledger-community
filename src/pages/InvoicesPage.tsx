@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Select, Space, Tag, type TableProps } from 'antd';
-import { PlusOutlined, ExportOutlined } from '@ant-design/icons';
+import { Button, Segmented, Select, Space, Tag, type TableProps } from 'antd';
+import dayjs from 'dayjs';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import { Page } from '@/components/ui/Page';
 import { PageActions } from '@/components/ui/PageActions';
@@ -12,6 +13,13 @@ import { MobileList } from '@/components/ui/MobileList';
 import { Money } from '@/components/ui/Money';
 import { InvoiceStatusTag } from '@/components/StatusTags';
 import { InvoiceDetailDrawer } from '@/components/InvoiceDetailDrawer';
+import {
+  AmountFilter,
+  amountLabel,
+  DocumentExport,
+  OriginalCell,
+  originalOptions,
+} from '@/components/DocumentTools';
 import { InvoiceFormModal, methods } from '@/components/InvoiceFormModal';
 import { ImportButton } from '@/components/ImportModal';
 import { useCan } from '@/features/auth/AuthContext';
@@ -33,6 +41,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     action = terms.payment;
   const resource = terms.prefix + (invoice ? 'invoices' : 'payments'),
     url = '/api/v1/' + resource;
+  const title = invoice ? (sales ? '已开发票' : '已收发票') : terms.payment + '管理';
   const can = useCan(),
     editable = can(side + '.' + (invoice ? 'invoices' : 'payments') + '.create');
   const [params] = useSearchParams(),
@@ -44,10 +53,15 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     dateTo: readString(params, 'dateTo'),
     [terms.idKey]: partyId,
     status: invoice ? readString(params, 'status') : undefined,
+    method: invoice ? undefined : readString(params, 'method'),
+    original: readString(params, 'original'),
+    minCents: readString(params, 'minCents'),
+    maxCents: readString(params, 'maxCents'),
     page: readPage(params),
-    pageSize: readNumber(params, 'pageSize') ?? 20,
+    pageSize: Math.min(readNumber(params, 'pageSize') ?? 20, 200),
   };
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedId = readNumber(params, 'detail');
+  const setSelectedId = (id: number | null) => update({ detail: id }, { resetPage: false });
   const [editRecord, setEditRecord] = useState<any>(null),
     [redSource, setRedSource] = useState(false),
     [formOpen, setFormOpen] = useState(false);
@@ -68,9 +82,13 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
   const list = useData(url + '?' + query(filters)),
     totals = list.data?.totals;
   const isMobile = useIsMobile(),
+    narrowTable = useMediaQuery('(max-width: 1179px)'),
     compactColumns = useMediaQuery('(max-width: 1300px)'),
     showExtendedColumns = !compactColumns;
   const rows: any[] = list.data?.items ?? [];
+  const originalCell = (r: any) => (
+    <OriginalCell row={r} editable={editable} onOpen={() => setSelectedId(r.id)} />
+  );
   const cells = (r: any) => (
     <Space size={4} onClick={(e) => e.stopPropagation()}>
       <Button type="link" size="small" onClick={() => setSelectedId(r.id)}>
@@ -108,11 +126,12 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     {
       title: '发票',
       dataIndex: 'invoiceNo',
-      width: compactColumns ? 162 : 200,
+      width: narrowTable ? 190 : 202,
       render: (_: unknown, record) => (
         <div className="cell-stack">
-          <span className="cell-strong">{record.invoiceNo}</span>
+          <span className="cell-strong invoice-number">{record.invoiceNo}</span>
           <span className="cell-muted">
+            {narrowTable && <InvoiceStatusTag status={record.invoiceStatus} />}
             {record.invoiceTypeName}
             {record.invoiceCode ? ` · ${record.invoiceCode}` : ''}
           </span>
@@ -122,10 +141,14 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     {
       title: terms.party,
       dataIndex: sales ? 'customerName' : 'supplierName',
-      width: compactColumns ? 170 : 210,
       render: (_: unknown, record) => (
         <div className="cell-stack">
-          <span className="cell-strong">{record.customerName ?? record.supplierName}</span>
+          <span
+            className="cell-strong document-party"
+            title={record.customerName ?? record.supplierName}
+          >
+            {record.customerName ?? record.supplierName}
+          </span>
           <span className="cell-muted">
             {record.customerTaxNo || record.supplierTaxNo || '未登记税号'}
           </span>
@@ -133,14 +156,23 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       ),
     },
     {
-      title: '价税合计',
+      title: narrowTable ? '价税合计 / 开票日期' : '价税合计',
       dataIndex: 'amountInclTaxCents',
-      width: compactColumns ? 142 : 158,
+      width: compactColumns ? 148 : 162,
       align: 'right',
       render: (value: number, record) => (
         <div className="cell-stack">
-          <Money value={value} strong />
-          <span className="cell-muted">{record.note || ''}</span>
+          <Money
+            value={value}
+            strong
+            className={Math.abs(value) >= 100000000000 ? 'large-amount' : ''}
+          />
+          {narrowTable && <span className="cell-muted">{formatDate(record.issueDate)}</span>}
+          {record.note && (
+            <span className="cell-muted record-note" title={record.note}>
+              {record.note}
+            </span>
+          )}
         </div>
       ),
     },
@@ -149,31 +181,31 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
           {
             title: '税额',
             dataIndex: 'taxCents',
-            width: 110,
+            width: 120,
             align: 'right' as const,
-            render: (value: number) => <Money value={value} tone="muted" />,
+            render: (value: number) => (
+              <Money
+                value={value}
+                tone="muted"
+                className={Math.abs(value) >= 100000000 ? 'large-amount' : ''}
+              />
+            ),
           },
         ]
       : []),
     {
       title: '开票日期',
       dataIndex: 'issueDate',
-      width: compactColumns ? 100 : 110,
-      render: (value: string) => formatDate(value),
+      hidden: narrowTable,
+      width: 112,
+      render: (value: string) => <span className="nowrap">{formatDate(value)}</span>,
     },
     {
       title: '状态',
       dataIndex: 'invoiceStatus',
-      width: compactColumns ? 86 : 160,
-      render: (_: unknown, record) => (
-        <Space
-          size={compactColumns ? 2 : 4}
-          direction={compactColumns ? 'vertical' : 'horizontal'}
-          wrap
-        >
-          <InvoiceStatusTag status={record.invoiceStatus} />
-        </Space>
-      ),
+      hidden: narrowTable,
+      width: compactColumns ? 68 : 78,
+      render: (_: unknown, record) => <InvoiceStatusTag status={record.invoiceStatus} />,
     },
   ];
   const paymentColumns: NonNullable<TableProps<any>['columns']> = [
@@ -200,11 +232,11 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       dataIndex: sales ? 'customerName' : 'supplierName',
       render: (name: string, row) => (
         <div className="cell-stack">
-          <span className="cell-strong" title={name}>
+          <span className="cell-strong document-party" title={name}>
             {name}
           </span>
           {row.note && (
-            <span className="cell-muted" title={row.note}>
+            <span className="cell-muted record-note" title={row.note}>
               {row.note}
             </span>
           )}
@@ -214,11 +246,16 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
     {
       title: action + (compactColumns ? '金额 / 方式' : '金额'),
       dataIndex: 'amountCents',
-      width: compactColumns ? 130 : 150,
+      width: compactColumns ? 148 : 162,
       align: 'right',
       render: (value: number, row) => (
         <div className="cell-stack" style={{ alignItems: 'flex-end' }}>
-          <Money value={value} tone="positive" strong />
+          <Money
+            value={value}
+            tone="positive"
+            strong
+            className={value >= 100000000000 ? 'large-amount' : ''}
+          />
           {compactColumns && <Tag>{methods[row.method]}</Tag>}
         </div>
       ),
@@ -230,29 +267,14 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       width: 90,
       render: (_, row) => <Tag>{methods[row.method]}</Tag>,
     },
-    {
-      title: '凭证',
-      dataIndex: 'attachment',
-      width: compactColumns ? 58 : 75,
-      render: (_, row) =>
-        row.attachment ? (
-          <Button
-            type="link"
-            size="small"
-            style={{ padding: 0 }}
-            href={'/api/files/' + row.attachment.id + '?view=1'}
-            target="_blank"
-            rel="noopener"
-          >
-            查看
-          </Button>
-        ) : (
-          <span className="text-muted">—</span>
-        ),
-    },
   ];
   const columns: TableProps<any>['columns'] = [
     ...(invoice ? invoiceColumns : paymentColumns),
+    {
+      title: invoice ? '原件' : '凭证',
+      width: compactColumns ? 90 : 105,
+      render: (_, r) => originalCell(r),
+    },
     { title: '操作', width: editable ? 157 : 75, fixed: 'right', render: (_, r) => cells(r) },
   ];
   const clear = () =>
@@ -261,16 +283,76 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       dateFrom: undefined,
       dateTo: undefined,
       status: undefined,
+      method: undefined,
+      original: undefined,
+      minCents: undefined,
+      maxCents: undefined,
       [terms.idKey]: undefined,
     });
-  const count = [partyId, filters.keyword, filters.dateFrom, filters.dateTo, filters.status].filter(
-    Boolean,
-  ).length;
+  const pending = filters.original === 'pending';
+  const statusOptions = [
+    { value: 'normal', label: '正常' },
+    { value: 'red', label: '红票' },
+    { value: 'void', label: '作废', disabled: pending },
+  ];
+  const dates = filters.dateFrom || filters.dateTo;
+  const count = [
+    partyId,
+    filters.keyword,
+    dates,
+    filters.status,
+    filters.method,
+    filters.original,
+    filters.minCents || filters.maxCents,
+  ].filter(Boolean).length;
+  const active =
+    isMobile && count > Number(!!filters.keyword) ? (
+      <div className="document-chips">
+        {dates && (
+          <Tag closable onClose={() => update({ dateFrom: undefined, dateTo: undefined })}>
+            {filters.dateFrom && filters.dateTo
+              ? filters.dateFrom + ' 至 ' + filters.dateTo
+              : filters.dateFrom
+                ? filters.dateFrom + ' 起'
+                : '截至 ' + filters.dateTo}
+          </Tag>
+        )}
+        {filters.status && (
+          <Tag closable onClose={() => update({ status: undefined })}>
+            {statusOptions.find((o) => o.value === filters.status)?.label}
+          </Tag>
+        )}
+        {filters.method && (
+          <Tag closable onClose={() => update({ method: undefined })}>
+            {methods[filters.method]}
+          </Tag>
+        )}
+        {filters.original && (
+          <Tag closable onClose={() => update({ original: undefined })}>
+            {originalOptions.find((o) => o.value === filters.original)?.label}
+          </Tag>
+        )}
+        {(filters.minCents || filters.maxCents) && (
+          <Tag closable onClose={() => update({ minCents: undefined, maxCents: undefined })}>
+            {amountLabel(filters)}
+          </Tag>
+        )}
+        {partyId && (
+          <Tag closable onClose={() => update({ [terms.idKey]: undefined })}>
+            {unit.data?.name ?? partyId}
+          </Tag>
+        )}
+      </div>
+    ) : null;
   const listProps = {
     isError: list.isError,
     loading: list.isFetching,
     onRetry: () => void list.refetch(),
-    emptyTitle: count ? '没有符合条件的记录' : '还没有' + (invoice ? '发票' : action) + '记录',
+    emptyTitle: pending
+      ? '当前范围没有待补记录'
+      : count
+        ? '没有符合条件的记录'
+        : '还没有' + (invoice ? '发票' : action) + '记录',
     emptyAction: count ? (
       <Button onClick={clear}>清除筛选</Button>
     ) : editable ? (
@@ -286,7 +368,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
   };
   return (
     <Page
-      title={invoice ? (sales ? '已开发票' : '已收发票') : terms.payment + '管理'}
+      title={title}
       actions={
         <PageActions
           primary={
@@ -306,42 +388,89 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
           }
         >
           {editable && <ImportButton resource={resource} />}
-          <Button icon={<ExportOutlined />} href={url + '/sheet?' + query(filters)}>
-            导出 Excel
-          </Button>
+          <DocumentExport
+            url={url}
+            params={query(filters)}
+            title={invoice ? title : action}
+            total={list.isError ? 0 : (list.data?.total ?? 0)}
+          />
         </PageActions>
       }
     >
       <FilterBar
         search={{
           value: filters.keyword,
+          width: invoice ? 222 : 205,
           placeholder: invoice ? '发票号码、单位或备注' : '单位或备注',
           onSearch: (keyword) => update({ keyword }),
         }}
         onReset={clear}
         activeCount={count}
+        extra={active}
       >
+        <div className="document-months" role="group" aria-label="常用日期">
+          {['本月', '上月'].map((label, index) => {
+            const month = dayjs().subtract(index, 'month');
+            const dateFrom = month.startOf('month').format('YYYY-MM-DD');
+            const dateTo = month.endOf('month').format('YYYY-MM-DD');
+            const chosen = filters.dateFrom === dateFrom && filters.dateTo === dateTo;
+            return (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={chosen}
+                onClick={() =>
+                  update(chosen ? { dateFrom: undefined, dateTo: undefined } : { dateFrom, dateTo })
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
         <DateRangeFilter
           from={filters.dateFrom}
           to={filters.dateTo}
-          desktopWidth={245}
+          desktopWidth={236}
           onChange={(dateFrom, dateTo) => update({ dateFrom, dateTo })}
         />
-        {invoice && (
+        {invoice && isMobile && (
           <Select
             allowClear
             aria-label="发票状态"
-            style={{ width: 132 }}
+            style={{ width: 110 }}
             placeholder="发票状态"
             value={filters.status}
             onChange={(status) => update({ status })}
-            options={[
-              { value: 'normal', label: '正常' },
-              { value: 'red', label: '红票' },
-              { value: 'void', label: '作废' },
-            ]}
+            options={statusOptions}
           />
         )}
+        {!invoice && (
+          <Select
+            allowClear
+            aria-label={action + '方式'}
+            style={{ width: 120 }}
+            placeholder={action + '方式'}
+            value={filters.method}
+            options={Object.entries(methods).map(([value, label]) => ({ value, label }))}
+            onChange={(method) => update({ method })}
+          />
+        )}
+        <Select
+          allowClear
+          aria-label={invoice ? '原件状态' : '凭证状态'}
+          style={{ width: 120 }}
+          placeholder={invoice ? '原件状态' : '凭证状态'}
+          options={originalOptions}
+          value={filters.original}
+          onChange={(original) =>
+            update({
+              original,
+              ...(original === 'pending' && filters.status === 'void' ? { status: undefined } : {}),
+            })
+          }
+        />
+        <AmountFilter invoice={invoice} value={filters} onApply={(range) => update(range)} />
         {partyId && (
           <Tag closable color="blue" onClose={() => update({ [terms.idKey]: undefined })}>
             {terms.party} · {unit.data?.name ?? partyId}
@@ -349,7 +478,7 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
         )}
       </FilterBar>
       {totals && (
-        <SectionCard className="summary-strip invoice-summary">
+        <SectionCard className="summary-strip invoice-summary document-summary">
           <div className="invoice-summary__amounts">
             <span>
               {invoice ? '有效金额' : action + '合计'}
@@ -363,9 +492,33 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
             )}
           </div>
           <div className="invoice-summary__counts">
-            <span>
-              共 <b>{list.data.total}</b> {invoice ? '张' : '笔'}
-            </span>
+            {pending && (
+              <span className="pending-hint">待补{invoice ? ' · 不含作废票' : '凭证'}</span>
+            )}
+            {invoice && !isMobile && list.data.summary ? (
+              <Segmented
+                aria-label="发票状态"
+                value={filters.status ?? 'all'}
+                options={[{ value: 'all', label: '全部' }, ...statusOptions].map((option) => ({
+                  ...option,
+                  label: option.label + ' ' + list.data.summary[option.value],
+                }))}
+                onChange={(v) => update({ status: v === 'all' ? undefined : v })}
+              />
+            ) : (
+              <span>
+                共 <b>{list.data.total}</b> {invoice ? '张' : '笔'}
+              </span>
+            )}
+            <Button
+              type="text"
+              size="small"
+              aria-label="刷新列表"
+              title="刷新列表"
+              loading={list.isFetching}
+              icon={<ReloadOutlined />}
+              onClick={() => void list.refetch()}
+            />
           </div>
         </SectionCard>
       )}
@@ -376,16 +529,23 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
             data={rows}
             rowKey={(r) => r.id}
             renderItem={(r) => (
-              <div onClick={() => setSelectedId(r.id)}>
+              <div
+                className={r.invoiceStatus === 'void' ? 'is-void' : ''}
+                onClick={() => setSelectedId(r.id)}
+              >
                 <div className="mobile-card__head">
-                  <b>{r.customerName ?? r.supplierName}</b>
+                  <b className="cell-strong document-party">{r.customerName ?? r.supplierName}</b>
                   <Money value={r.amountInclTaxCents ?? r.amountCents} strong />
                 </div>
                 <div className="mobile-card__meta">
                   {r.issueDate ?? r.paidAt} · {r.invoiceNo ?? methods[r.method]}{' '}
                   {invoice && <InvoiceStatusTag status={r.invoiceStatus} />}
                 </div>
-                <div className="mobile-card__actions">{cells(r)}</div>
+                {r.note && <div className="mobile-card__meta record-note">{r.note}</div>}
+                <div className="mobile-card__actions document-actions">
+                  {originalCell(r)}
+                  {cells(r)}
+                </div>
               </div>
             )}
           />
@@ -395,8 +555,11 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
             columns={columns}
             rowKey="id"
             dataSource={rows}
-            scroll={{ x: invoice ? 900 : 730 }}
-            onRow={(r) => ({ className: 'clickable-row', onClick: () => setSelectedId(r.id) })}
+            scroll={{ x: narrowTable ? 710 : invoice ? (compactColumns ? 930 : 1060) : 730 }}
+            onRow={(r) => ({
+              className: 'clickable-row' + (r.invoiceStatus === 'void' ? ' is-void' : ''),
+              onClick: () => setSelectedId(r.id),
+            })}
           />
         )}
       </SectionCard>
@@ -430,6 +593,8 @@ export default function InvoicesPage({ side, invoice }: { side: BusinessSide; in
       )}
       {selectedId && (
         <InvoiceDetailDrawer
+          key={selectedId}
+          showLedger
           invoice={invoice}
           side={side}
           id={selectedId}

@@ -7,6 +7,7 @@ import type {
 import type { PaymentMethod } from '../../../../../shared/types.js';
 import type { PurchasePaymentInput } from '../../../../../shared/contract/purchaseSchemas.js';
 import type { AppContext } from '../../../db/index.js';
+import type { DocumentFilter } from '../../../documentFiles.js';
 import { withTransaction } from '../../../db/index.js';
 import { ApiError, pagination } from '../../../lib/http.js';
 import { normalizeDate, nowStamp } from '../../../lib/dates.js';
@@ -150,8 +151,9 @@ export function parsePurchasePaymentFilters(
 export function listPurchasePayments(
   ctx: AppContext,
   filters: PurchasePaymentFilters,
+  refine: DocumentFilter,
 ): PurchasePaymentListResult {
-  const where = buildWhere(filters);
+  const where = refine(buildWhere(filters));
   const totalRow = ctx.db
     .prepare(
       `SELECT COUNT(*) AS count, COALESCE(SUM(p.amount_cents), 0) AS amount_cents

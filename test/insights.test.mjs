@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
+import { save } from '../dist/server/src/records.js';
 import { createCommunity } from '../dist/server/src/app.js';
 
 async function sandbox(t) {
@@ -75,6 +77,149 @@ function pdf(replaceId, body = '%PDF-1.4\nsample') {
   if (replaceId) data.append('replaceId', String(replaceId));
   return data;
 }
+
+async function unpack(buffer) {
+  const zip = await JSZip.loadAsync(buffer, { checkCRC32: true });
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(await zip.file('原件清单.xlsx').async('nodebuffer'));
+  return { zip, sheet: book.getWorksheet('原件清单') };
+}
+
+test('四类单据按原件状态、金额和方式筛选，合计与跨页导出一致，只读用户可打包', async (t) => {
+  const { run, account, dir, ctx } = await sandbox(t);
+  const reader = account();
+  const login = { name: '会计', password: randomUUID(), role: 'reader' };
+  await run('users', login);
+  await reader('login', login, 200);
+  await account()('v1/invoices/originals', undefined, 401);
+  for (const prefix of ['', 'purchase-']) {
+    const url = 'v1/' + prefix + 'invoices';
+    const payments = 'v1/' + prefix + 'payments';
+    const label = prefix ? '采购' : '销售';
+    const party = label + '样例';
+    const one = await run(url, bill(party, '00008', 2301));
+    await run(url, { ...bill(party, '00009', 2301), invoiceStatus: 'red' });
+    const voided = await run(url, bill(party, '00010', 2301));
+    await run(url + '/' + voided.id, undefined, 204, 'DELETE');
+    await run(url, bill(party, '00011', 2302));
+    const entry = url + '/' + one.id;
+    const file = await run(entry + '/original', await proofFor(run, entry));
+    const range = 'minCents=2301&maxCents=2301';
+    const page = await reader(url + '?' + range + '&page=2&pageSize=1');
+    assert.equal(page.total, 3);
+    assert.deepEqual(page.summary, { all: 3, normal: 1, red: 1, void: 1 });
+    assert.equal(page.totals.amountCents, 0);
+    assert.equal(page.items[0].invoiceStatus, 'red');
+    assert.equal((await reader(url + '?original=missing')).total, 3);
+    const pending = await reader(url + '?original=pending&' + range);
+    assert.equal(pending.total, 1);
+    assert.equal(pending.totals.amountCents, -2301);
+    assert.equal(pending.items[0].invoiceNo, '00009');
+    const ready = await reader(url + '?original=ready');
+    assert.equal(ready.items[0].originalId, file.attachmentId);
+    assert.equal(ready.items[0].previewable, true);
+    assert.ok(!JSON.stringify(ready).includes('stored_path'));
+    const query = '?' + range + '&dateFrom=2027-01-04&dateTo=2027-01-04&page=3&pageSize=1';
+    const { zip, sheet } = await unpack(await reader(url + '/originals' + query));
+    assert.equal(sheet.rowCount, 4);
+    assert.equal(sheet.getCell('C4').value, party);
+    assert.equal(sheet.getCell('D4').value, '00008');
+    assert.equal(sheet.getCell('F3').value, -23.01);
+    assert.equal(sheet.getCell('G3').value, '未上传');
+    assert.equal(sheet.getCell('E2').value, '作废');
+    assert.equal(sheet.getCell('K2').value, 0);
+    assert.equal(sheet.getCell('K3').value, -23.01);
+    assert.equal(sheet.getCell('K4').value, 23.01);
+    assert.equal(Object.keys(zip.files).length, 2);
+    assert.equal(await zip.file(sheet.getCell('H4').value).async('string'), '%PDF-1.4\nsample');
+    const excel = new ExcelJS.Workbook();
+    await excel.xlsx.load(await reader(url + '/sheet' + query + '&original=pending'));
+    assert.equal(excel.worksheets[0].rowCount, 2);
+    assert.equal(excel.worksheets[0].getCell('C2').value, '00009');
+    const cash = await run(payments, { ...pay(party, 2301), method: 'cash' });
+    await run(payments, pay(party, 2301));
+    await run(payments, { ...pay(party, 2311), method: 'cash' });
+    const receipt = payments + '/' + cash.id;
+    await run(receipt + '/original', await proofFor(run, receipt));
+    const matching = '?method=cash&minCents=2300&maxCents=2301&original=ready';
+    const result = await reader(payments + matching);
+    assert.equal(result.total, 1);
+    assert.equal(result.totals.amountCents, 2301);
+    assert.equal(result.items[0].id, cash.id);
+    const bundle = await unpack(await reader(payments + '/originals' + matching));
+    assert.equal(bundle.sheet.rowCount, 2);
+    assert.equal(bundle.sheet.getCell('C2').value, party);
+    assert.equal(bundle.sheet.getCell('D2').value, '现金');
+    assert.equal((await run(payments + '?method=cash&original=pending')).totals.amountCents, 2311);
+    await excel.xlsx.load(await reader(payments + '/sheet' + matching));
+    assert.equal(excel.worksheets[0].rowCount, 2);
+    assert.equal(excel.worksheets[0].getCell('C2').value, 23.01);
+    const stored = ctx.db
+      .prepare('SELECT stored_path FROM attachments WHERE id=?')
+      .get(file.attachmentId);
+    fs.unlinkSync(path.join(dir, stored.stored_path));
+    const broken = await run(url + '?original=unavailable');
+    assert.equal(broken.total, 1);
+    assert.equal(broken.items[0].originalId, undefined);
+    assert.equal(broken.items[0].originalStatus, 'unavailable');
+    assert.equal((await reader(url + '?original=pending')).total, 3);
+    const absent = await unpack(await reader(url + '/originals?original=unavailable'));
+    assert.equal(Object.keys(absent.zip.files).length, 1);
+    assert.equal(absent.sheet.getCell('G2').value, '文件失效');
+    await run(entry + '/original', await proofFor(run, entry, file.attachmentId));
+    assert.equal((await reader(url + '?original=unavailable')).total, 0);
+    await reader(url + '/originals?original=unavailable', undefined, 400);
+  }
+  for (const q of [
+    'minCents=200&maxCents=100',
+    'minCents=-50',
+    'maxCents=1.5',
+    'method=test',
+    'original=no',
+  ]) {
+    for (const route of ['', '/sheet', '/originals'])
+      await reader('v1/payments' + route + '?' + q, undefined, 400);
+  }
+});
+
+test('多原件只占清单一行，文件名不作为路径，失效部分单独列出', async (t) => {
+  const { run, dir, ctx } = await sandbox(t);
+  const row = bill('样例/甲', '0001', 999);
+  function payload(text) {
+    const form = pdf(undefined, '%PDF-1.4\n' + text);
+    form.append('payload', JSON.stringify(row));
+    return form;
+  }
+  const first = await run('v1/invoices', payload('first'));
+  await run('v1/invoices/' + first.id, payload('second'), 200, 'PUT');
+  const ready = await run('v1/invoices?original=ready');
+  assert.equal(ready.items[0].originalCount, 2);
+  assert.equal(ready.items[0].originalId, undefined);
+  const { sheet, zip } = await unpack(await run('v1/invoices/originals?original=ready'));
+  assert.equal(sheet.rowCount, 2);
+  assert.equal(sheet.getCell('F2').value, 9.99);
+  assert.equal(Object.keys(zip.files).length, 3);
+  assert.ok(Object.keys(zip.files).every((n) => !n.includes('/')));
+  const stored = ctx.db.prepare('SELECT stored_path FROM attachments ORDER BY id LIMIT 1').get();
+  fs.unlinkSync(path.join(dir, stored.stored_path));
+  const partial = await unpack(await run('v1/invoices/originals?original=pending'));
+  assert.equal(partial.sheet.getCell('G2').value, '部分失效');
+  assert.equal(partial.sheet.getCell('I2').value, 'proof.pdf');
+  assert.equal(Object.keys(partial.zip.files).length, 2);
+});
+
+test('批量下载覆盖后续页，超过单次上限明确报错，不截断', async (t) => {
+  const { run, ctx } = await sandbox(t);
+  for (let i = 0; i < 1001; i++) save(ctx, 'payments', pay(i < 201 ? '甲' : '乙', 100 + i));
+  await run('v1/payments/originals', undefined, 400);
+  const filter = '?page=4&pageSize=20&keyword=甲&original=pending';
+  const { sheet } = await unpack(await run('v1/payments/originals' + filter));
+  assert.equal(sheet.rowCount, 202);
+  assert.equal(sheet.getCell('F202').value, 1);
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(await run('v1/payments/sheet' + filter));
+  assert.equal(book.worksheets[0].rowCount, 202);
+});
 
 test('补件按方向和原单隔离，复查失效、撤权、幂等和恢复不碰账面金额', async (t) => {
   const { run, account, dir, ctx, readToken } = await sandbox(t);

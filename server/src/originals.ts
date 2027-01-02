@@ -1,10 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { AppContext } from './db/index.js';
 import { ApiError } from './lib/http.js';
-import { sniffFileSignature } from '../../shared/fileSignature.js';
+import { originalAvailable, originalStatus } from './documentFiles.js';
 import {
-  attachmentAbsolutePath,
   bindSingleAttachment,
   getAttachmentRow,
   saveTempAttachment,
@@ -12,49 +9,6 @@ import {
 } from './services/attachments.js';
 import { audit, isParty, isPurchase, type Resource } from './records.js';
 import { customerStats, supplierStats } from './services/basicStats.js';
-
-type FileInfo = Pick<AttachmentRow, 'stored_path' | 'size'>;
-// Summaries may reuse a verified header, never a missing-file result. A direct read,
-// replacement or explicit recheck always verifies the file. No file contents are cached.
-const seenHeaders = new WeakMap<AppContext, Map<string, string>>();
-export function originalAvailable(ctx: AppContext, file: FileInfo, reuse = false) {
-  let fd: number | undefined;
-  try {
-    const filename = attachmentAbsolutePath(ctx, file);
-    const stat = fs.statSync(filename);
-    if (!stat.isFile() || !stat.size || stat.size !== file.size) return false;
-    let seen = seenHeaders.get(ctx);
-    if (!seen) {
-      seen = new Map();
-      seenHeaders.set(ctx, seen);
-    }
-    const stamp = [stat.dev, stat.ino, stat.size, stat.ctimeMs, stat.mtimeMs].join('/');
-    if (reuse && seen.get(filename) === stamp) return true;
-    seen.delete(filename);
-    fd = fs.openSync(filename, 'r');
-    const head = Buffer.alloc(64);
-    const count = fs.readSync(fd, head, 0, head.length, 0);
-    const signature = sniffFileSignature(head.subarray(0, count));
-    const ext = path.extname(filename).toLowerCase();
-    const valid =
-      signature.ext === ext ||
-      (ext === '.jpeg' && signature.kind === 'jpeg') ||
-      (ext === '.ofd' && signature.kind === 'zip');
-    if (valid) {
-      if (seen.size >= 20000) seen.delete(seen.keys().next().value!);
-      seen.set(filename, stamp);
-    }
-    return valid;
-  } catch {
-    return false;
-  } finally {
-    if (fd !== undefined) fs.closeSync(fd);
-  }
-}
-export function originalStatus(ctx: AppContext, files: FileInfo[], reuse = false) {
-  if (!files.length) return 'missing';
-  return files.every((f) => originalAvailable(ctx, f, reuse)) ? 'ready' : 'unavailable';
-}
 
 function boundFiles(ctx: AppContext, key: Resource, id: number) {
   const side = isPurchase(key) ? 'purchase' : 'sales';

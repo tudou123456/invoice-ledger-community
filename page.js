@@ -19,6 +19,7 @@ el('flip').onclick = () => {
     el('ledger').scrollIntoView({ block: 'center' });
 };
 const captions = {
+  catalog: '业务分类 · 从「未分类」开始整理旧账，点上级分类的数量可以查看所有下级记录。',
   desktop: '已开发票 · 点张数查看红票或作废票。打包时会收齐筛选结果中的所有可用原件。',
   statement: '山岚书店 · 上月预收 3 万元，本月收尾款 7 万元，累计票款持平。',
   customers: '客户台账 · 按名称、税号或联系人搜索，查看各家的票款差额。',
@@ -30,7 +31,7 @@ for (const button of shots)
   button.onclick = () => {
     const key = button.dataset.shot;
     for (const other of shots) other.setAttribute('aria-pressed', String(button === other));
-    el('photo').src = el('openImage').href = el('big').href = 'img/0.2.0/' + key + '.png';
+    el('photo').src = el('openImage').href = el('big').href = 'img/0.3.0/' + key + '.png';
     el('photo').alt = el('description').textContent = captions[key];
   };
 el('copy').onclick = async () => {

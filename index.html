@@ -6,7 +6,7 @@
     <title>票册社区版 · 开源发票台账与收付款对账工具</title>
     <meta
       name="description"
-      content="销售、采购分开记，按金额找单据，核对跨月票款。手机补传凭证，电脑打包原件和 Excel 清单。MIT 开源，支持 Windows 和 Docker 自建。"
+      content="销售、采购分开记，按分类和金额找单据，核对跨月票款。手机补传凭证，电脑打包原件和 Excel 清单。MIT 开源，支持 Windows 和 Docker 自建。"
     />
     <meta name="theme-color" content="#f6f8fe" />
     <link rel="canonical" href="https://tudou123456.github.io/invoice-ledger-community/" />
@@ -33,16 +33,16 @@
         "name": "票册社区版",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Windows, macOS, Linux",
-        "softwareVersion": "0.2.0",
-        "downloadUrl": "https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip",
+        "softwareVersion": "0.3.0",
+        "downloadUrl": "https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.3.0/invoice-ledger-community-0.3.0.zip",
         "url": "https://tudou123456.github.io/invoice-ledger-community/",
         "codeRepository": "https://github.com/tudou123456/invoice-ledger-community",
         "license": "https://github.com/tudou123456/invoice-ledger-community/blob/main/LICENSE",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
       }
     </script>
-    <link rel="stylesheet" href="main.css?v=0.2.0" />
-    <script defer src="page.js?v=0.2.0"></script>
+    <link rel="stylesheet" href="main.css?v=0.3.0" />
+    <script defer src="page.js?v=0.3.0"></script>
   </head>
   <body>
     <header>
@@ -62,7 +62,7 @@
       <section class="hero" id="demo">
         <div class="wrap hero-inner">
           <div class="intro">
-            <div class="eyebrow"><i></i> 自建发票台账 &nbsp; / &nbsp; MIT 开源 · v0.2.0</div>
+            <div class="eyebrow"><i></i> 自建发票台账 &nbsp; / &nbsp; MIT 开源 · v0.3.0</div>
             <h1>本月开票 10 万，<br />还差 <em>3 万</em>没收吗？</h1>
             <p>这家书店一月付了 7 万元。用票册把时间往前翻一个月，看看还有没有别的付款记录。</p>
             <div class="cta">
@@ -104,42 +104,45 @@
       <section id="screens" class="wrap">
         <div class="title">
           <div>
-            <span class="eyebrow"><i></i> 电脑端 · v0.2.0 实际界面</span>
-            <h2>按金额找单据，按月打包原件</h2>
+            <span class="eyebrow"><i></i> 电脑端 · v0.3.0 实际界面</span>
+            <h2>按分类查票款，按月打包原件</h2>
           </div>
-          <a id="openImage" class="link" target="_blank" rel="noopener" href="img/0.2.0/desktop.png"
+          <a id="openImage" class="link" target="_blank" rel="noopener" href="img/0.3.0/catalog.png"
             >查看原图 ↗</a
           >
         </div>
         <div class="showcase">
           <div class="tabs" role="group" aria-label="查看真实截图">
-            <button type="button" data-shot="desktop" aria-pressed="true">
-              <b>发票筛选与打包</b><small>按月份、金额或状态查找，下载原件和 Excel 清单。</small>
+            <button type="button" data-shot="catalog" aria-pressed="true">
+              <b>分类管理</b><small>按部门或项目分级，点数量查看明细。</small>
+            </button>
+            <button type="button" data-shot="desktop" aria-pressed="false">
+              <b>发票筛选与打包</b><small>按分类、标签、状态或金额找发票。</small>
             </button>
             <button type="button" data-shot="statement" aria-pressed="false">
-              <b>往来对账单</b><small>逐笔核对期初、发生额和期末，打印或导出 Excel。</small>
+              <b>往来对账单</b><small>核对期初、发生额和期末，打印或导出。</small>
             </button>
             <button type="button" data-shot="customers" aria-pressed="false">
-              <b>客户台账</b><small>按客户看开票、收款和差额，点开明细查原单。</small>
+              <b>客户台账</b><small>按客户查开票、收款和差额。</small>
             </button>
             <button type="button" data-shot="suppliers" aria-pressed="false">
-              <b>供应商台账</b><small>收票和付款单独记，同名往来单位分开统计。</small>
+              <b>供应商台账</b><small>核对收票、付款和每笔原单。</small>
             </button>
             <button type="button" data-shot="import" aria-pressed="false">
-              <b>Excel 批量导入</b><small>拖入表格，预览和调整列，核对重复后再入账。</small>
+              <b>Excel 批量导入</b><small>调整列，核对重复后再入账。</small>
             </button>
           </div>
           <figure>
-            <a id="big" href="img/0.2.0/desktop.png" target="_blank" rel="noopener"
+            <a id="big" href="img/0.3.0/catalog.png" target="_blank" rel="noopener"
               ><img
                 id="photo"
-                src="img/0.2.0/desktop.png"
-                alt="已开发票列表，含金额筛选、正常和红票及作废统计、原件补传和打包入口"
+                src="img/0.3.0/catalog.png"
+                alt="分类管理，可按多级分类查看销售和采购的档案、发票和收付款数量"
                 width="1400"
                 height="850"
             /></a>
             <figcaption id="description" aria-live="polite">
-              已开发票 · 点张数查看红票或作废票。打包时会收齐筛选结果中的所有可用原件。
+              业务分类 · 从「未分类」开始整理旧账，点上级分类的数量可以查看所有下级记录。
             </figcaption>
           </figure>
         </div>
@@ -147,29 +150,27 @@
       <section class="wrap mobile-shots" id="mobile">
         <div class="title">
           <div>
-            <span class="eyebrow"><i></i> 手机端 · v0.2.0 实际界面</span>
-            <h2>手机上查漏，打开原单补传</h2>
+            <span class="eyebrow"><i></i> 手机端 · v0.3.0 实际界面</span>
+            <h2>手机上查分类、筛发票、补原件</h2>
           </div>
-          <a
-            class="link"
-            href="https://github.com/tudou123456/invoice-ledger-community#按金额查账和批量下载原件"
+          <a class="link" href="https://github.com/tudou123456/invoice-ledger-community#分类与标签"
             >查看操作说明 ↗</a
           >
         </div>
         <div class="phones">
-          <a href="img/0.2.0/phone.png" target="_blank" rel="noopener">
+          <a href="img/0.3.0/mobile-catalog.png" target="_blank" rel="noopener">
             <img
-              src="img/0.2.0/phone.png"
+              src="img/0.3.0/mobile-catalog.png"
               loading="lazy"
               width="390"
               height="844"
-              alt="按发票号和金额查找已开发票"
+              alt="手机分类管理，点分类数量查看明细"
             />
-            <b>查找发票</b>
+            <b>查看分类</b>
           </a>
-          <a href="img/0.2.0/pending.png" target="_blank" rel="noopener">
+          <a href="img/0.3.0/pending.png" target="_blank" rel="noopener">
             <img
-              src="img/0.2.0/pending.png"
+              src="img/0.3.0/pending.png"
               loading="lazy"
               width="390"
               height="844"
@@ -177,9 +178,9 @@
             />
             <b>查看待补清单</b>
           </a>
-          <a href="img/0.2.0/detail.png" target="_blank" rel="noopener">
+          <a href="img/0.3.0/detail.png" target="_blank" rel="noopener">
             <img
-              src="img/0.2.0/detail.png"
+              src="img/0.3.0/detail.png"
               loading="lazy"
               width="390"
               height="844"
@@ -187,18 +188,24 @@
             />
             <b>补传发票原件</b>
           </a>
-          <a href="img/0.2.0/payment.png" target="_blank" rel="noopener">
+          <a href="img/0.3.0/chooser.png" target="_blank" rel="noopener">
             <img
-              src="img/0.2.0/payment.png"
+              src="img/0.3.0/chooser.png"
               loading="lazy"
               width="390"
               height="844"
-              alt="核对付款金额和方式，查看或补传凭证"
+              alt="手机按分类、标签和票种查找发票"
             />
-            <b>核对付款凭证</b>
+            <b>按标签查票</b>
           </a>
         </div>
         <p class="caption">截图使用虚构数据，点击可查看原图。</p>
+        <div class="extra-shots">
+          <a class="link" href="img/0.3.0/batch.png">批量归类 ↗</a>
+          <a class="link" href="img/0.3.0/tags.png">发票标签 ↗</a>
+          <a class="link" href="img/0.3.0/phone.png">手机发票列表 ↗</a>
+          <a class="link" href="img/0.3.0/payment.png">手机付款记录 ↗</a>
+        </div>
       </section>
       <section class="wrap watch" id="video">
         <div>
@@ -229,8 +236,8 @@
           <div>
             <a
               class="eyebrow"
-              href="https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.2.0"
-              ><i></i> 社区版 v0.2.0 · 版本说明 ↗</a
+              href="https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.3.0"
+              ><i></i> 社区版 v0.3.0 · 版本说明 ↗</a
             >
             <h2>在自己的电脑上试用</h2>
             <p>
@@ -239,10 +246,10 @@
             <div class="cta">
               <a
                 class="primary"
-                href="https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip"
+                href="https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.3.0/invoice-ledger-community-0.3.0.zip"
                 >下载源码包 ZIP ↓</a
               ><a
-                href="https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.2.0/invoice-ledger-community-0.2.0.zip.sha256"
+                href="https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.3.0/invoice-ledger-community-0.3.0.zip.sha256"
                 >SHA-256 校验文件 ↓</a
               >
             </div>

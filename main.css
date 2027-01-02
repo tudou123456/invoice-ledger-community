@@ -408,6 +408,14 @@ figcaption {
   color: var(--sub);
   font-size: 14px;
 }
+.extra-shots {
+  display: flex;
+  justify-content: center;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 10px;
+}
 .mobile-shots {
   padding: 60px 0;
   border-top: 1px solid var(--line);
@@ -528,7 +536,7 @@ footer div {
     gap: 18px;
   }
   .tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .tabs button {
@@ -680,9 +688,6 @@ footer div {
   .phones img {
     border-radius: 10px;
     margin-bottom: 7px;
-  }
-  .tabs button:first-child {
-    grid-column: 1 / -1;
   }
   .tabs {
     grid-template-columns: 1fr 1fr;

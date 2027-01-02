@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>票册社区版 · 开源发票台账与收付款对账工具</title>
+    <meta
+      name="description"
+      content="销售、采购分开记，按客户或供应商核对跨月票款，查看发票原件、导出对账单。用一笔跨月预收款试试票册。MIT 开源，支持 Windows 和 Docker 自建。"
+    />
+    <meta name="theme-color" content="#f6f8fe" />
+    <link rel="canonical" href="https://tudou123456.github.io/invoice-ledger-community/" />
+    <link rel="icon" href="mark.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:url" content="https://tudou123456.github.io/invoice-ledger-community/" />
+    <meta property="og:title" content="票册 · 开源发票和收付款台账" />
+    <meta
+      property="og:description"
+      content="本月开票 10 万，收到 7 万，还差 3 万吗？切换时间范围，看看上月预收款。"
+    />
+    <meta
+      property="og:image"
+      content="https://tudou123456.github.io/invoice-ledger-community/img/cover.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "票册社区版",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "softwareVersion": "0.1.0",
+        "url": "https://tudou123456.github.io/invoice-ledger-community/",
+        "codeRepository": "https://github.com/tudou123456/invoice-ledger-community",
+        "license": "https://github.com/tudou123456/invoice-ledger-community/blob/main/LICENSE",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+      }
+    </script>
+    <link rel="stylesheet" href="main.css" />
+    <script defer src="page.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="./"
+          ><img src="mark.svg" alt="" width="38" height="38" />票册 <span>社区版</span></a
+        >
+        <nav>
+          <a href="#screens">看界面</a><a href="#start">本地试用</a
+          ><a class="gh" href="https://github.com/tudou123456/invoice-ledger-community"
+            >GitHub <span aria-hidden="true">↗</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero" id="demo">
+        <div class="wrap hero-inner">
+          <div class="intro">
+            <div class="eyebrow"><i></i> 自建发票台账 &nbsp; / &nbsp; MIT 开源</div>
+            <h1>本月开票 10 万，<br />还差 <em>3 万</em>没收吗？</h1>
+            <p>这家书店一月付了 7 万元。用票册把时间往前翻一个月，看看还有没有别的付款记录。</p>
+            <div class="cta">
+              <button id="flip" class="primary" type="button">查上月的收款 <span>→</span></button
+              ><a class="link" href="#start">下载票册 ↓</a>
+            </div>
+          </div>
+          <div class="folio">
+            <div class="paper" id="ledger" data-period="month">
+              <div class="paperhead">
+                <div><span class="muted">客户台账</span><b>山岚书店</b></div>
+                <div class="seg" role="group" aria-label="时间范围">
+                  <button type="button" data-view="month" aria-pressed="true">本月</button>
+                  <button type="button" data-view="all" aria-pressed="false">全部往来</button>
+                </div>
+              </div>
+              <div class="slip">
+                <div class="row previous">
+                  <time>12 月 23 日</time><span>预收款</span><b>¥30,000</b>
+                </div>
+                <div class="row"><time>01 月 08 日</time><span>开票</span><b>¥100,000</b></div>
+                <div class="row"><time>01 月 19 日</time><span>收款</span><b>¥70,000</b></div>
+              </div>
+              <div class="closing" aria-live="polite">
+                <div>
+                  <span id="difference">本月票款差额</span><b id="total">¥30,000<span>.00</span></b>
+                </div>
+                <div class="stamp" id="status">票多于款</div>
+              </div>
+              <div class="explain" id="note">
+                本月开票 10 万元，收款 7 万元。单看本月还不能判断对方欠款。
+              </div>
+              <noscript>上月已预收 3 万元，累计开票和收款均为 10 万元。</noscript>
+            </div>
+            <div class="caption">虚构示例 · 按单位汇总，具体款项归属请核对原单</div>
+          </div>
+        </div>
+      </section>
+      <section id="screens" class="wrap">
+        <div class="title">
+          <div>
+            <span class="eyebrow"><i></i> 票册里的实际操作</span>
+            <h2>从一笔差额，查到每张原单</h2>
+          </div>
+          <a id="openImage" class="link" target="_blank" rel="noopener" href="img/statement.png"
+            >查看原图 ↗</a
+          >
+        </div>
+        <div class="showcase">
+          <div class="tabs" role="group" aria-label="查看真实截图">
+            <button type="button" data-shot="statement" aria-pressed="true">
+              <b>往来对账单</b><small>逐笔核对期初、发生额和期末，打印或导出 Excel。</small>
+            </button>
+            <button type="button" data-shot="customers" aria-pressed="false">
+              <b>销售与客户台账</b><small>按客户看开票、收款和差额，点开明细查原单。</small>
+            </button>
+            <button type="button" data-shot="suppliers" aria-pressed="false">
+              <b>采购与供应商台账</b><small>收票和付款单独记，同名往来单位分开统计。</small>
+            </button>
+            <button type="button" data-shot="import" aria-pressed="false">
+              <b>Excel 批量导入</b><small>拖入表格，预览和调整列，核对重复后再入账。</small>
+            </button>
+          </div>
+          <figure>
+            <a id="big" href="img/statement.png" target="_blank" rel="noopener"
+              ><img
+                id="photo"
+                src="img/statement.png"
+                alt="山岚书店往来对账单，三笔往来，期末差额为零"
+                width="1425"
+                height="839"
+            /></a>
+            <figcaption id="description">
+              山岚书店 · 上月预收 3 万元，本月收尾款 7 万元，累计票款持平。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="wrap watch" id="video">
+        <div>
+          <span class="eyebrow"><i></i> 跨月对账演示</span>
+          <h2>先看本月，再看全部</h2>
+          <p>
+            打开客户台账，切换日期范围，再点「对账单」。收款日期、开票日期和每笔往来后的差额都在一张表里。
+          </p>
+          <div class="cta">
+            <a class="link" href="demo.mp4" download="票册-跨月对账演示.mp4">下载 25 秒短片 ↓</a
+            ><button class="link" id="share" type="button">分享示例 ↗</button
+            ><a class="link" href="img/share.png" download="票册-跨月对账分享图.png"
+              >下载分享图 ↓</a
+            >
+          </div>
+        </div>
+        <video
+          controls
+          playsinline
+          preload="none"
+          poster="img/poster.png"
+          src="demo.mp4"
+          aria-label="票册跨月对账，带中文字幕的无声演示"
+        ></video>
+      </section>
+      <section class="install" id="start">
+        <div class="wrap start-inner">
+          <div>
+            <span class="eyebrow"><i></i> 社区版 v0.1.0</span>
+            <h2>在自己的电脑上试用</h2>
+            <p>
+              账本和原件保存在你部署的设备上。可以给会计创建只读账号，按需查看、下载原件或导出账单。
+            </p>
+            <div class="cta">
+              <a
+                class="primary"
+                href="https://github.com/tudou123456/invoice-ledger-community/releases/download/v0.1.0/invoice-ledger-community-0.1.0.zip"
+                >下载社区版 ZIP ↓</a
+              ><a href="https://github.com/tudou123456/invoice-ledger-community/releases/tag/v0.1.0"
+                >版本与校验文件 ↗</a
+              >
+            </div>
+          </div>
+          <div class="how">
+            <ol>
+              <li>
+                安装
+                <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js 24</a
+                >，下载并完整解压社区版。
+              </li>
+              <li>在解压目录打开终端，运行下面的命令。首次启动需要联网安装依赖。</li>
+            </ol>
+            <div class="command">
+              <code>npm run demo</code><button type="button" id="copy">复制命令</button>
+            </div>
+            <p>
+              按终端提示打开临时演示账本，内含六个月虚构流水，正常关停后清除。请勿在演示账本录入真实资料。
+            </p>
+            <p>
+              正式记账可双击 Windows 版的 <code>start.cmd</code>，或运行
+              <code>npm run quickstart</code>。也支持
+              <a href="https://github.com/tudou123456/invoice-ledger-community#使用-docker-compose"
+                >Docker Compose 部署</a
+              >。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>票册 · 发票与收付款台账</span>
+      <div>
+        <a href="https://github.com/tudou123456/invoice-ledger-community">源代码</a
+        ><a href="https://github.com/tudou123456/invoice-ledger-community/issues">反馈问题</a
+        ><a href="https://github.com/tudou123456/invoice-ledger-community/blob/main/LICENSE"
+          >MIT 许可</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
